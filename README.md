@@ -14,15 +14,20 @@ teacher's own Google Sheet, and says so on screen.
 
 ## What's new
 
-**v0.17.0 — "Homework"** (22 Nov 2026)
-- Students pick their initials from the class list (`roster:`) instead of
-  typing a name.
-- Opt-in results for homework: a file with a `submit:` line sends each
-  attempt — score, answers and second tries — to the teacher's own Google
-  Sheet, waits for it to arrive, and falls back to the answer code if it
-  can't. Files without the line send nothing, as before.
-- Earlier, in v0.16: recordings inside listening tests, timed transcripts, and
-  a review where students listen again and retry before the answer is shown.
+**v0.18.0 — "Real Test"** (30 Nov 2026)
+- The answering screen looks like the computer-delivered IELTS test: question
+  numbers inside the answer boxes, bulleted notes, bold "Questions X–Y"
+  headings and instruction key words, compact True/False and multiple-choice
+  answers, a green bar over answered numbers, and no frame around the current
+  question.
+- Matching as on the real test: chips to drag for headings, endings and names;
+  a box of statements with letter-only dropdowns for information,
+  classification and features. A new `style:` line picks which.
+- Flag a question from the bottom bar, or right-click / long-press its number.
+- A new listening sample with real recordings that uses every listening
+  question type.
+- Earlier, in v0.17: homework results to the teacher's own Google Sheet and
+  picking initials from a class list.
 
 Every version and what changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
