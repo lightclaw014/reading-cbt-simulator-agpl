@@ -154,13 +154,15 @@ Group-level meta lines (all optional except where noted):
 
 | Line | Applies to | Meaning |
 |---|---|---|
-| `instructions: ...` | all | Instruction text shown above the group |
+| `instructions: ...` | all | Instruction text shown above the group, under the bold "Questions X–Y" line. Key words are bolded for you (see "Instructions: bold words and TFNG lists" below); write `**word**` to bold anything else. |
 | `title: ...` | all (made for `flow_chart`, `table_completion`, `note`, `summary_drag`, `labelling`) | An optional **bold heading** over the group's content — above the first flow-chart box, the table, the notes, the summary, the diagram. See "Headings and line breaks" below. |
 | `limit: NO MORE THAN TWO WORDS` | `completion`, `form`, `note`, `table_completion`, and any group in typed mode (see `input:` below) | Word-limit string shown to the student and **enforced** when grading. Not available on `open` — see below. |
 | `reusable: true` / `false` | `matching`, `labelling` / `summary_drag` / `flow_chart` (bank mode only) | Whether a placed tile stays in the bank (`true`) or is consumed (`false`; **the default when the line is absent**). Classification and matching-features groups normally need `true`. Ignored (with a warning) if `display: dropdown` is also set. See "Reusable options" below. |
 | `count: 2` | `mcq_multi` | How many answers to choose (inferred from the answer key if omitted) |
 | `figure: <asset id>` | any type; **required** on `labelling` | A picture for this group, drawn above its questions (for `labelling`, the picture the answer boxes sit on). The id names an entry in the `## Assets` section; add `\| a caption` after it to print a caption. `image:` is accepted as an old spelling of the same line. See "Figures" below. |
-| `display: dropdown` | `matching` only | Renders each question as a `<select>` instead of drag-and-drop tiles. See below. |
+| `chips: letters` / `text` | `matching` only | For a group drawn with **chips** (see `style:`): what the chips under "List of options" show — `letters` = A, B, C… only, with the full options in a boxed list above them (for headings, endings); `text` = the option itself (for names, places). **Leave it out** and the app decides by length (letters when any option is longer than 5 words or 40 characters). Options that are just a letter or "Paragraph B" always get letter chips. Writing `chips:` on a group with no `style:` also asks for chips rather than letter dropdowns. See "The matching layout" below. |
+| `style: features` | `matching` only | Which IELTS matching task this is — `headings`, `endings`, `information`, `classification` or `features`. Decides chips or letter dropdowns. See "The matching layout" below. |
+| `display: dropdown` | `matching` only | Older files: now drawn as the letter-dropdown layout. Still loads and works, but the editor no longer offers it — use `style:` instead. See below. |
 | `input: type` | `summary_drag`, `labelling`, `flow_chart` | Switches the group from the default word-bank (drag tiles) to **typed** answers (text boxes, graded like `completion`). Omit the line (or write `input: bank`/`drag`) to keep the word-bank default. See "Typed answering" below. |
 | `options:` block | `matching`, `labelling`, `summary_drag`, `flow_chart` — **omit when `input: type` is set** (typed mode has no word bank) | The lettered list of options (see below) |
 | `summary: ...` | `summary_drag` only | The summary paragraph; mark each gap with `___` (three or more underscores). See below. |
@@ -169,6 +171,43 @@ Group-level meta lines (all optional except where noted):
 | `answers: A \| B \| C` | `summary_drag` / `flow_chart` / `table_completion` | Word-bank mode: one option letter per blank. Typed mode (`summary_drag`/`flow_chart` with `input: type`, or `table_completion`, which is always typed): one accepted-answer entry per blank, alternatives separated by `/`. In all cases, order is reading order and this replaces `Q.`/`A.` lines. See below. |
 | `columns: A \| B \| C` | `table_completion` only | The table's header row (cells split by `\|`). See below. |
 | `row: cell \| ___ \| cell` | `table_completion` only | One line per table row (cells split by `\|`). Each `___` inside a cell is a blank — any number, anywhere in the text; `\___` is a literal. See below. |
+
+**How the student sees a group.** The answering screen follows the real
+computer-delivered test. Each group opens with **Questions 1–6** in bold on its
+own line (worked out from the numbering; leave it out of `instructions:` — if
+your instructions already start with "Questions …" it is not added twice), then
+the instructions in plain type, then the `title:` in bold. Text is Arial in
+black. An empty answer box shows its **question number, centred and bold,
+inside the box** — typed gaps (`completion`, `form`, `note`,
+`table_completion`, and `input: type` groups) and word-bank drop zones
+(`summary_drag`, `flow_chart`, `labelling`, `matching` tiles) alike. The number
+is only a placeholder: it disappears as the student types, comes back if they
+clear the box, and is never saved or graded. Sentence and note gaps have no
+number badge at the start of the line. After Submit (and in the review screen,
+results and re-listen boxes) the number moves back outside the box, where it
+turns green or red. TFNG / YNNG / MCQ questions keep their number badge; a letter dropdown shows
+its number inside while empty.
+
+**Instructions: bold words and TFNG lists.** In `instructions:` the app bolds
+**TRUE, FALSE, NOT GIVEN, YES, NO** and word-limit phrases (**ONE WORD ONLY**,
+**NO MORE THAN TWO WORDS**, **AND/OR A NUMBER** …) when they are written in
+capitals. Put `**` around anything else you want bold, e.g.
+`instructions: Choose **one** letter for each answer.` A line that starts with
+one of the TFNG / YNNG terms followed by its meaning (`\nYES if the statement
+agrees with the claims of the writer`) is shown as a two-column list — the bold
+term on the left, its meaning on the right — so write each on its own line with
+`\n`. If the instructions already state the word limit, the yellow `limit:` chip
+is not shown (the limit is still enforced in grading).
+
+TFNG / YNNG / MCQ answers are a compact radio list under the stem (no boxes),
+lined up with the stem text; the chosen answer is lightly shaded. Groups are
+separated by a solid light-grey rule.
+
+**Flagging.** Each item keeps its **⚑ Flag** button (on a `matching` row it is a small ⚑ icon at the end of the row). A student can also flag
+from the bottom bar: the **⚑** button next to the arrows flags the question
+they are on, and right-clicking a number (or pressing and holding it on a
+tablet) flags that question. All three show the same flag; it is saved with
+progress, and the flag controls disappear once the test is submitted.
 
 ### Question lines
 
@@ -190,7 +229,7 @@ E. <the words in the passage>   (optional — see "Evidence review" below)
 | `mcq` | a single letter, e.g. `A.` → `B` — but the question also needs its own lettered options (see below) | |
 | `mcq_multi` | letters separated by `\|` or `,`, e.g. `A. B \| D` | Answer letters refer to the group's shared `options:` list |
 | `completion` / `form` / `note` | accepted answers separated by `\|`, e.g. `A. flightless \| non-flying` | Any one match is accepted; matching is case-insensitive and whitespace-trimmed. The three types are graded and formatted identically — see "Form vs Table completion" below for why there are three names. |
-| `matching` | a single letter referring to the group's `options:` list | Works the same whether rendered as drag-and-drop tiles or a dropdown — see below |
+| `matching` | a single letter referring to the group's `options:` list | Works the same whether answered with chips or (older files) a dropdown — see "The matching layout" below |
 | `labelling` (word-bank, default) | a single letter referring to the group's `options:` list | Also needs an `at: x, y` line — see below |
 | `labelling` (`input: type`) | accepted answers separated by `\|`, like `completion` | Still needs an `at: x, y` line; no `options:` block. See "Typed answering" below. |
 | `open` | **no `A.` line at all** | There's no single correct answer, so the parser raises an error if one is present. See below. |
@@ -547,42 +586,66 @@ discussion worksheet, a reading-response journal, etc. In that case the
 score/band/percentage cards show "—" (nothing to grade) and the results
 screen is just the "Written answers" section.
 
-### The `matching` dropdown display
+### The matching layout
 
-By default, `matching` renders as drag-and-drop tiles (a bank of lettered
-tiles above the questions, dragged — or click-to-place — into drop zones).
-Add `display: dropdown` to render each question as a plain `<select>`
-instead, listing the group's options as "A — Emma", "B — Jack", etc.:
+A `matching` group is drawn one of two ways, as on the real test.
+
+**Chips** (matching headings, sentence endings, and features whose options are
+short names): one compact row per question — an **answer box** with the
+question number inside, the item text, and a small ⚑ flag icon — then a bold
+**List of options** heading with the options as **chips** underneath. Students
+drag a chip into a box, or click a chip and then a box; clicking a filled box
+clears it. The chosen option shows inside its box. Long options (such as
+headings) are listed in a box above letter-only chips; short ones go on the
+chips themselves (`chips: letters` / `chips: text` overrides this).
+
+**Letter dropdowns** (matching information, classification, and features
+whose options are statements), like the paper: the options in a bordered box
+headed by the group's `title:` (e.g. `title: List of statements`) with a bold
+letter and wrapped lines indented, then one row per question — a narrow
+**dropdown of letters only** (A, B, C…), the item text, and ⚑. Empty, the
+dropdown shows the question number, centred and bold (it is not an answer).
+Any letter may be chosen any number of times, so `reusable` plays no part and
+is never warned about. Options that are only paragraph letters ("Paragraph A")
+get no box.
+
+Which one a group gets is set by an optional `style:` line under the type line:
+
+| `style:` | Layout |
+|---|---|
+| `headings`, `endings` | chips |
+| `information`, `classification` | letter dropdowns |
+| `features` | letter dropdowns for statements, chips for short names |
+| (left out) | decided by the options: statements (more than 5 words or 40 characters) get letter dropdowns; names, places and "Paragraph A" options get chips — unless a `chips:` line asks for chips |
 
 ```
 ### Questions: matching
-reusable: true
-display: dropdown
-instructions: Which person does each statement describe?
+style: features
+title: List of statements
+instructions: Look at the following people and the list of statements below.\nMatch each statement with the correct person, A–H.
 options:
-A. Emma
-B. Jack
-C. Both Emma and Jack
+A. Boys gain lower marks on NCEA if they attend an all-boys' school.
+B. Boys are disadvantaged by girls tending to take over at school.
+…
 
-Q. rarely uses social media
-A. B
-W. Jack says he checks it about once a week.
+Q. Celia Lashlie
+A. C
+Q. Steve Benson
+A. F
 ```
 
-This is presentation only — the answer format, grading, results table, and
-JSON model are all identical to the default drag-and-drop rendering; only
-how the student interacts with it changes. A few things to note:
+Students can highlight the item text and the boxed option list (not the chips,
+which move, nor the dropdowns); highlights are saved with their progress.
+After Submit the number goes back outside the box or dropdown and the row turns
+green or red, with the usual evidence button for a wrong answer.
 
-- Omit `display:` entirely (or leave it unset) to keep the existing
-  drag-and-drop behaviour, unchanged.
-- A dropdown's option list is always fully available in every question, so
-  `reusable` doesn't apply once `display: dropdown` is set. If you write
-  `reusable: false` together with `display: dropdown`, the app ignores
-  `reusable` and shows a warning when the test loads (it still loads —
-  this isn't a fatal error, just a heads-up that the line has no effect).
-- The dropdown works the same as any other answer with the resume-from-
-  refresh (`localStorage`) flow, and with the locked/review state after
-  submission (disabled, but still showing the chosen option).
+### `display: dropdown` (older files)
+
+Older files may say `display: dropdown`. They keep working and now get the
+letter-dropdown layout above automatically (letters only, any letter any number
+of times). The editor no longer offers it; an existing dropdown group shows a
+"Show as a dropdown (older layout)" switch you can untick. New tests should use
+`style:` instead.
 
 For `mcq` questions, list the four options as their own lines directly under
 `Q.`, before `A.`:
@@ -1106,8 +1169,13 @@ usable **only inside a `note` group** and mirroring the `Q./A./W.` convention:
 | Line | Renders as | Numbered? | Graded? |
 |---|---|---|---|
 | `H. <text>` | a **bold, flush-left heading** | no | no |
-| `T. <text>` | an **indented context line** (a "–" bullet, no answer box) | no | no |
-| `Q./A./W.` | the usual numbered blank (an inline box at the `___`) | yes | yes |
+| `T. <text>` | an **indented context line** (a round "•" bullet, no answer box) | no | no |
+| `Q./A./W.` | a bulleted line with the answer box at the `___` (the number inside the box) | yes | yes |
+
+`T.` and `Q.` lines share the same bullet and indent, so the notes read as one
+bulleted list; a line that starts with its gap (`Q. ___ that were found…`) shows
+the bullet, then the box. `H.` headings and the `title:` stay bold and
+flush-left with no bullet.
 
 Lines render **in source order**, so you interleave them exactly as they should
 appear. Only `Q.` lines consume a number; `H.`/`T.` lines never do.
@@ -1429,6 +1497,8 @@ On load, the app checks (and shows a clear error panel if any fail):
   every `labelling` question has `at:` / `zone` coordinates (in both word-bank
   and typed mode).
 - `display` is only accepted on `matching` groups, with the value `dropdown`.
+- `chips` is only accepted on `matching` groups, with the value `letters` or `text`.
+- `style` is only accepted on `matching` groups, with one of `headings`, `endings`, `information`, `classification`, `features`.
 - Question numbers are contiguous starting at 1, across the whole test
   (`open` questions get a number too, so they can appear in the nav bar).
 
@@ -1436,9 +1506,6 @@ Fix every listed error and re-load — nothing is graded until validation
 passes. A small number of issues are **warnings** rather than errors — the
 test still loads, but you'll see a dismissible notice:
 
-- `reusable: false` combined with `display: dropdown` on a `matching` group
-  (the flag is simply ignored, since a dropdown's options are always fully
-  available).
 - A word-bank group that is `reusable: false` (or has no `reusable:` line) whose
   answer key **repeats a letter** or has **more items than options**: a placed
   option is used up, so the key can't be answered. The warning names the file,

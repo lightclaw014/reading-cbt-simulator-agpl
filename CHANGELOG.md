@@ -4,6 +4,57 @@ All notable changes to the IELTS Reading Simulator, newest first.
 Each version is also a **tag** on GitHub — open the repository's **"Tags"**
 page to view or restore any of them.
 
+## v0.18.0 — "Real Test" — 2026-11-30
+
+### Changed
+- **The answering screen looks like the real test.** An empty answer box now
+  shows its question number, centred and bold, inside the box (typed gaps and
+  word-bank drop zones alike) instead of a blue badge at the start of the line
+  and the word "answer". The number is only a placeholder: it goes as you type
+  and comes back if you clear the box. Structured notes are one round-bulleted
+  list (context lines and gap lines alike). Each group opens with
+  **Questions 1–6** in bold, then the instructions; the question pane is Arial
+  in black with more room between lines. After Submit the numbers move back
+  outside the boxes, coloured green or red as before.
+- **Matching looks like the real test.** One compact row per question — an
+  answer box with the number inside, the item, a small flag icon — then a bold
+  **List of options** with the options as chips to drag or click into the
+  boxes (click a filled box to clear it). The chosen option shows in its box.
+  Long headings are listed in a box with letter-only chips; names and places
+  go on the chips themselves (`chips: letters` / `chips: text` to choose).
+  Highlights in the items and the option list are saved with progress.
+- **Letter-answer matching, as on the paper.** Matching information,
+  classification and features with statement options show the statements in a
+  bordered box headed by the group's `title:` ("List of statements"), then one
+  row per item with a narrow dropdown of letters only — empty, it shows the
+  question number. Any letter can be used any number of times. A new optional
+  `style:` line (`headings`, `endings`, `information`, `classification`,
+  `features`) picks chips or letter dropdowns; without it the options decide.
+  Old `display: dropdown` files get this layout automatically; the editor no
+  longer offers dropdowns.
+- **A clearer question pane.** Instructions bold their key words (TRUE /
+  FALSE / NOT GIVEN / YES / NO and word limits) and accept `**bold**`; TFNG and
+  YNNG explanations show as a two-column list. The yellow word-limit chip is
+  left out when the instructions already state the limit. More space under the
+  instructions, a larger gap and a solid rule between groups. True/False and
+  multiple-choice answers are a compact radio list under the stem with a small
+  flag icon, so three questions fit where two did. The blue frame around the
+  current question is gone: as in the real test, only the box (or dropdown,
+  or radio button) you are in shows focus, while the number bar and its flag
+  button still follow you.
+- **Flag from the bottom bar.** A ⚑ button beside the arrows flags the
+  question you are on, and right-clicking a number (or pressing and holding it
+  on a tablet) flags that one. The Flag button on each item stays.
+- **A new listening sample that shows everything.** The "Sample — listening"
+  card is now two short sections with real recordings: a phone call booking a
+  school visit and a guide's talk before a river walk. Between them they use
+  every listening question type — form, notes, plan labelling, sentence
+  completion, multiple choice (one and two answers), matching, table, flow
+  chart and summary — with timed transcripts, so after submitting you can tap
+  any sentence to hear it, and `evidence:` lines for the table, flow chart and
+  summary. Script and recordings are original; voices made with ElevenLabs.
+  The app file is larger because of the recordings (about 1.6 MB).
+
 ## v0.17.0 — "Homework" — 2026-11-22
 
 ### Added
