@@ -4,6 +4,36 @@ All notable changes to the IELTS Reading Simulator, newest first.
 Each version is also a **tag** on GitHub — open the repository's **"Tags"**
 page to view or restore any of them.
 
+## v0.19.0 — "Class Test" — 2026-12-08
+
+### Added
+- **Class tests on the homework site.** `tools/publish_homework.py` takes
+  `--hide-results`: the page still has no clock, but after Submit students see
+  only "Submitted" and their answer code — no score, no review screen. Their
+  answers and score still go to the results Sheet. Codes without a number
+  (`FR`, `FL`) are accepted too; they are listed after the numbered homework.
+
+### Fixed
+- **"Choose TWO" questions are coloured right on the number strip.** After
+  Submit, a pair such as 21–22 was always shown red, even when both letters
+  were correct (the score itself was right). It is now green when both are
+  right, red when a letter is wrong, and marked skipped only when left blank.
+- **Submit works in a tablet's in-app viewer.** "Submit your test?" (and
+  "Start over?") is now asked on the page itself. Viewers such as the iPad
+  Documents app silently answered the browser's own pop-up with "No", so
+  Submit seemed to do nothing.
+- **Highlighting and notes work with a finger.** Choosing words on a tablet
+  (press, then drag the handles) sends no mouse release, so the colour /
+  📝 Note menu never appeared. It now appears once the selection settles,
+  above the words, clear of the iPad's own Copy / Look Up bar below them.
+- **The bottom bar stays on screen on an iPad.** Safari's address and tab bars
+  pushed the parts / arrows / Submit bar below the screen, so students had to
+  scroll the whole page to reach it. The test now fits the visible height.
+- **"ONE WORD AND/OR A NUMBER" now allows the number.** An answer such as
+  *14 September* or *40 minutes* was marked wrong for going over the limit,
+  even when it was on the answer key. With a limit that mentions a number, a
+  piece with a digit in it (14, 14th, 40) no longer counts as a word.
+
 ## v0.18.0 — "Real Test" — 2026-11-30
 
 ### Changed

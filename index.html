@@ -63,7 +63,10 @@ h1,h2,h3,h4{margin:0}
 @media (max-width:640px){ #appMark{display:none} }   /* no free corner on a phone */
 
 /* ---- App shell layout (test mode) ---- */
-#app{height:100vh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+/* 100dvh = the height actually visible. On an iPad, Safari's address and tab
+   bars make 100vh taller than the screen, which pushed the bottom bar (parts,
+   arrows, Submit) out of sight. 100vh stays as the fallback for old browsers. */
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
 
 /* ---- Top banners: student preview (teacher trying the test) and review
        (teacher viewing a student's imported answers). Same fixed bar. ---- */
@@ -77,7 +80,7 @@ h1,h2,h3,h4{margin:0}
   background:transparent;color:#fff;font-weight:bold;cursor:pointer;
 }
 #previewBanner button:hover,#reviewBanner button:hover{background:#fff;color:#2b2b2b}
-body.previewing #app,body.reviewing #app{height:calc(100vh - 38px);margin-top:38px}
+body.previewing #app,body.reviewing #app{height:calc(100vh - 38px);height:calc(100dvh - 38px);margin-top:38px}
 body.previewing #results,body.reviewing #results{margin-top:38px}
 
 /* ---- Top bar (shared by the test screen and the editor) ---- */
@@ -799,7 +802,7 @@ mark.hl[data-note-id]{border-bottom:2px dotted rgba(0,0,0,.55)}
 .note-item .note-del{font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:4px;background:#fafafa;color:var(--danger);cursor:pointer}
 
 /* ---- Review & Edit screen (top bar rules shared with #topbar, above) ---- */
-#editor{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#editor{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #editorPartbanner{
   background:var(--banner);border-bottom:1px solid var(--line);
   padding:8px 16px;font-size:14px;color:#333;flex:0 0 auto;
@@ -1965,7 +1968,7 @@ const DEFAULTS = { time: 20 }; // minutes, if a test omits it
 // results). Bump APP_VERSION with each release: tools/publish.py refuses to
 // publish if it differs from the newest version in CHANGELOG.md. The author's
 // mark is APP_WATERMARK; empty shows the version alone.
-const APP_VERSION = "0.18.0";
+const APP_VERSION = "0.19.0";
 const APP_WATERMARK = "lightclaw014";
 // Minutes a test runs for. 0 is a real answer — an untimed file, handed out as
 // class work or homework — so it can't go through `test.time || DEFAULTS`.
@@ -7418,11 +7421,21 @@ function focusEditId(editId){
    with the rest of the app, and doesn't block the JS thread the way a
    native dialog does. Only one confirmation can be pending at a time, which
    is fine — the overlay itself blocks interaction with everything else. -- */
+// opts.yes: the button's word (default "Delete", red). opts.plain: a blue
+// button, for a question that destroys nothing (Submit). Students meet this
+// too: tablet in-app viewers (e.g. the Documents app) silently answer a
+// native confirm() with "No", which made Submit do nothing there.
 let _pendingConfirm = null;
-function confirmAction(message, onConfirm){
+function confirmAction(message, onConfirm, opts){
+  opts = opts || {};
+  const yes = $("#confirmDialogYes");
+  yes.textContent = opts.yes || "Delete";
+  const c = opts.plain ? "var(--accent)" : "var(--danger)";
+  yes.style.background = c; yes.style.borderColor = c;
   $("#confirmDialogMsg").textContent = message;
   $("#confirmDialog").classList.remove("hidden");
   _pendingConfirm = onConfirm;
+  yes.focus();
 }
 function wireConfirmDialog(){
   $("#confirmDialogCancel").onclick = ()=>{
@@ -11493,6 +11506,18 @@ function navVerdict(n){
     _navVerdicts = {};
     State.test.parts.forEach(part=> (part.groups||[]).forEach(g=>{
       if(g.type === "open") return;
+      if(g.type === "mcq_multi"){
+        // One question object for the whole group, keyed by uid, so grade it as
+        // gradeTest() does and give every number in the group the same verdict.
+        const q = (g.questions||[])[0]; if(!q) return;
+        const key = (q.answer||[]).map(x=> String(x).toUpperCase());
+        const yours = (State.answers[g.uid]||[]).map(x=> String(x).toUpperCase());
+        const hits = yours.filter(x=> key.includes(x)).length;
+        let v = hits === g.count ? "ok" : (yours.length ? "bad" : "skip");
+        if(v !== "ok" && relistenOn()){ const sec = State.second && State.second[secondKey(g, q)]; if(sec && (sec.ok || sec.lastOk)) v = "fixed"; }
+        groupNumbers(g).forEach(x=>{ _navVerdicts[x] = v; });
+        return;
+      }
       (g.questions||[]).forEach(q=>{
         if(q.n == null) return;
         let r; try{ r = gradeQuestion(g, q); }catch(e){ return; }
@@ -12627,33 +12652,51 @@ function insideTile(node){
 // on an existing highlight → recolor/delete menu; anything else → dismiss.
 // Deferred a tick so the browser has finalised the selection first. `persist`
 // saves after any change; tile text is excluded from highlighting.
+// A text selection inside `pane` → the colour / note menu. True if shown.
+// It goes above the words (below only on the top line): on an iPad, Safari's
+// own Copy / Look Up bar sits under a finger selection and would cover it.
+function offerSelectionMenu(pane, persist){
+  const sel = window.getSelection();
+  if(!(sel && sel.rangeCount && !sel.isCollapsed)) return false;
+  const range = sel.getRangeAt(0);
+  if(!pane.contains(range.commonAncestorContainer) || insideTile(range.commonAncestorContainer)) return false;
+  const rect = range.getBoundingClientRect();
+  const saved = range.cloneRange();
+  // Highlight the selection with `color`, returning the marks created.
+  const applyColor = (color)=>{
+    const made = wrapRange(saved, pane, color);
+    sel.removeAllRanges();
+    persist();
+    return made;
+  };
+  showHighlightMenu(rect, {
+    onColor:(color)=>{ applyColor(color); hideHighlightMenu(); },
+    onNote:()=>{
+      const made = applyColor("yellow"); // note implies a highlight; default colour
+      hideHighlightMenu();
+      if(made && made[0]) openNoteEditor(made[0], made[0].getBoundingClientRect());
+    }
+  });
+  return true;
+}
+// Tablets: choosing words with a finger (press, then drag the handles) sends
+// no mouseup, so the menu is also offered once the selection stops changing.
+let _lastPointerType = "";
+let _selSettle = null;
+function onTouchSelectionChange(){
+  clearTimeout(_selSettle);
+  const touch = _lastPointerType ? _lastPointerType !== "mouse"
+                                 : !!(window.matchMedia && matchMedia("(any-pointer: coarse)").matches);
+  if(!touch || State.submitted || !State.test || $("#app").classList.contains("hidden")) return;
+  _selSettle = setTimeout(()=>{
+    offerSelectionMenu($("#leftpane"), persistPassageHighlights) ||
+    offerSelectionMenu($("#rightpane"), persistRightHighlights);
+  }, 450);
+}
 function paneHighlightPointerUp(e, pane, persist){
   if(State.submitted) return;
   setTimeout(()=>{
-    const sel = window.getSelection();
-    if(sel && sel.rangeCount && !sel.isCollapsed){
-      const range = sel.getRangeAt(0);
-      if(pane.contains(range.commonAncestorContainer) && !insideTile(range.commonAncestorContainer)){
-        const rect = range.getBoundingClientRect();
-        const saved = range.cloneRange();
-        // Highlight the selection with `color`, returning the marks created.
-        const applyColor = (color)=>{
-          const made = wrapRange(saved, pane, color);
-          sel.removeAllRanges();
-          persist();
-          return made;
-        };
-        showHighlightMenu(rect, {
-          onColor:(color)=>{ applyColor(color); hideHighlightMenu(); },
-          onNote:()=>{
-            const made = applyColor("yellow"); // note implies a highlight; default colour
-            hideHighlightMenu();
-            if(made && made[0]) openNoteEditor(made[0], made[0].getBoundingClientRect());
-          }
-        });
-        return;
-      }
-    }
+    if(offerSelectionMenu(pane, persist)) return;
     const mark = e.target.closest && e.target.closest("mark.hl");
     // A tap on a glossed word opens its gloss (see onGlossClick), not this menu.
     if(mark && pane.contains(mark) && !mark.closest(".tile") && !e.target.closest(".gloss")){
@@ -12917,6 +12960,15 @@ function setupDivider(dividerSel, panesSel, leftSel, onChange){
 
 function normalize(s){ return (s||"").toString().trim().replace(/\s+/g," ").toLowerCase(); }
 function wordCount(s){ const t=normalize(s); return t?t.split(" ").length:0; }
+// Words that count against a group's limit. "ONE WORD AND/OR A NUMBER" lets a
+// number ride along (14 September, 40 minutes, 17th May): a piece with a digit
+// in it is not counted as a word there. Other limits count every piece.
+function limitWordCount(s, limit){
+  const t = normalize(s);
+  if(!t) return 0;
+  const pieces = t.split(" ");
+  return /\bnumbers?\b/i.test(limit||"") ? pieces.filter(w=>!/\d/.test(w)).length : pieces.length;
+}
 // Parse "NO MORE THAN TWO WORDS" / "ONE WORD" etc. → max words (or null).
 function limitToMax(limit){
   if(!limit) return null;
@@ -12932,7 +12984,7 @@ function gradeQuestion(g, q){
   if(isCompletionType(g.type) || g.type==="table_completion" || isTypedMode(g)){
     const your = State.answers[q.n]||"";
     const max = limitToMax(g.limit);
-    const over = max ? wordCount(your) > max : false;
+    const over = max ? limitWordCount(your, g.limit) > max : false;
     const hit = !over && (q.accepted||[]).some(a=>normalize(a)===normalize(your));
     return { correct:hit, points:hit?1:0, max:1, your:your||"—",
              key:(q.accepted||[]).join(" / "), note, overLimit:over };
@@ -13207,7 +13259,12 @@ function paintSendGate(){
 
 function submitTest(auto){
   if(State.submitted) return;
-  if(!auto && !confirm("Submit your test? You won't be able to change answers.")) return;
+  if(auto) return finishSubmit();
+  confirmAction("Submit your test? You won't be able to change answers.", finishSubmit, { yes:"Submit", plain:true });
+}
+function finishSubmit(){
+  if(State.submitted) return;
+  if(_pendingConfirm === finishSubmit){ $("#confirmDialog").classList.add("hidden"); _pendingConfirm = null; } // the clock ran out first
   State.submitted = true;
   if(State.timerId) clearInterval(State.timerId);
   saveState();
@@ -13544,7 +13601,9 @@ function withOptionText(row, text){
 }
 
 function startOver(){
-  if(!confirm("Erase this attempt (answers, flags, highlights, timer) and start again?")) return;
+  confirmAction("Erase this attempt (answers, flags, highlights, timer) and start again?", startOverNow, { yes:"Start over" });
+}
+function startOverNow(){
   const test = State.test;
   $("#results").classList.add("hidden");
   if(studentPreview){
@@ -13638,13 +13697,16 @@ function shapedForExport(test, opts){
 // A homework page's test (BAKED_HOMEWORK_MD): parsed and checked exactly as an
 // import would be, then given the Class work / homework shape — no clock,
 // results shown, glosses on, its own plays: kept. Throws with the reasons.
+// The one exception is `results: hidden`: publish_homework.py strips a file's
+// own results: line and writes it back only with --hide-results (a class test:
+// students see "Submitted" and their answer code, the Sheet gets the score).
 function homeworkFromMd(md){
   const test = migrateTest(parseMarkdown(String(md).trim()));
   assignUids(test);
   const { errors } = validateTest(test);
   if(errors.length) throw new Error(errors.join(" "));
   const shape = EXPORT_SHAPES.classwork;
-  return shapedForExport(test, { timed:shape.timed, results:shape.results, glosses:shape.glosses,
+  return shapedForExport(test, { timed:shape.timed, results:test.showResults === false ? false : shape.results, glosses:shape.glosses,
                                  plays:(test.plays === 1 || test.plays === 2) ? test.plays : 0 });
 }
 function exportStandalone(test){
@@ -15125,13 +15187,43 @@ function selfCheckCases(){
   });
 
   test("A homework page's Markdown becomes the homework shape", ()=>{
-    const md = "# Test: H\nid: dc1-1\ntime: 30\nresults: hidden\nplays: 2\nroster: QD\nsubmit: https://example.com/exec\n\n## Part 1\n### Passage: P\nText.\n\n### Questions: completion\nQ. A ___.\nA. b\n";
+    const md = "# Test: H\nid: dc1-1\ntime: 30\nplays: 2\nroster: QD\nsubmit: https://example.com/exec\n\n## Part 1\n### Passage: P\nText.\n\n### Questions: completion\nQ. A ___.\nA. b\n";
     const t = homeworkFromMd(md);
     if(t.id !== "dc1-1" || testMinutes(t) !== 0 || t.showResults !== true || t.plays !== 2) throw new Error("shape wrong: " + JSON.stringify({ id:t.id, time:t.time, results:t.showResults, plays:t.plays }));
     if(JSON.stringify(t.roster) !== '["QD"]' || t.submit !== "https://example.com/exec") throw new Error("roster/submit lost");
+    // --hide-results (a class test): results stay hidden, still no clock.
+    const h = homeworkFromMd(md.replace("time: 30\n", "time: 30\nresults: hidden\n"));
+    if(h.showResults !== false || testMinutes(h) !== 0) throw new Error("results: hidden not kept: " + JSON.stringify({ time:h.time, results:h.showResults }));
     let threw = "";
     try{ homeworkFromMd("# Test: Broken\n\n## Part 1\n"); }catch(e){ threw = e.message; }
     if(!threw) throw new Error("a broken homework test was accepted");
+  });
+
+  test("Submit asks on the page, never with the browser's confirm()", ()=>{
+    const keep = Object.assign({}, State), native = window.confirm;
+    let asked = false;
+    window.confirm = ()=>{ asked = true; return false; };
+    try{
+      State.test = parseMarkdown(SC_MD); State.submitted = false;
+      submitTest(false);
+      if(asked) throw new Error("the browser's confirm() was used");
+      if($("#confirmDialog").classList.contains("hidden")) throw new Error("no on-page question appeared");
+      if($("#confirmDialogYes").textContent !== "Submit") throw new Error("the button says " + $("#confirmDialogYes").textContent);
+      $("#confirmDialogCancel").click();
+      if(State.submitted) throw new Error("Cancel still submitted");
+    } finally { window.confirm = native; $("#confirmDialog").classList.add("hidden"); _pendingConfirm = null; Object.assign(State, keep); }
+  });
+
+  test("ONE WORD AND/OR A NUMBER accepts a word with a number", ()=>{
+    const md = "# Test: L\n\n## Part 1\n### Passage: P\nText.\n\n### Questions: completion\nlimit: ONE WORD AND/OR A NUMBER\nQ. Date ___.\nA. 14 September | 14th September\nQ. Length ___.\nA. 40 minutes\n\n### Questions: completion\nlimit: ONE WORD ONLY\nQ. Word ___.\nA. 14 September\n";
+    const keep = Object.assign({}, State);
+    try{
+      const t = parseMarkdown(md); assignUids(t); numberQuestions(t);
+      Object.assign(State, { test:t, answers:{ 1:"14th September", 2:"40 minutes", 3:"14 September" } });
+      const rows = gradeTest().rows;
+      if(!rows[0].correct || !rows[1].correct) throw new Error("a word + a number was refused: " + JSON.stringify(rows.slice(0,2).map(r=>r.your)));
+      if(rows[2].correct) throw new Error("ONE WORD ONLY let a number through");
+    } finally { Object.assign(State, keep); }
   });
 
   test("A picture used in three places is stored once", ()=>{
@@ -15882,6 +15974,9 @@ function wireEvents(){
   $("#notesToggle").onclick = toggleNotes;
   $("#leftpane").addEventListener("mouseup", onPassagePointerUp);
   $("#rightpane").addEventListener("mouseup", onRightPointerUp);
+  // Tablets: a finger selection sends no mouseup (see onTouchSelectionChange).
+  document.addEventListener("pointerdown", e=>{ _lastPointerType = e.pointerType || ""; }, true);
+  document.addEventListener("selectionchange", onTouchSelectionChange);
   // Answering a question makes it the current one (see adoptCurrentFromPane).
   $("#rightpane").addEventListener("pointerdown", adoptCurrentFromPane);
   $("#rightpane").addEventListener("focusin", adoptCurrentFromPane);
