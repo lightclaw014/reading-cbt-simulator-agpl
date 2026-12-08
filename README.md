@@ -14,16 +14,15 @@ teacher's own Google Sheet, and says so on screen.
 
 ## What's new
 
-**v0.19.0 — "Class Test"** (8 Dec 2026)
-- "Choose TWO" questions are coloured right on the number strip after Submit
-  (they always showed red before, even when both letters were correct).
-- Class tests on the homework site: `--hide-results` shows students only
-  "Submitted" and their answer code, while results still go to the Sheet.
-- Works properly on an iPad: Submit in in-app viewers, highlighting and notes
-  with a finger, and the bottom bar kept on screen.
-- "ONE WORD AND/OR A NUMBER" no longer counts the number as a word.
-- Earlier, in v0.18: an answering screen that looks like the real test, and
-  matching with chips or letter dropdowns as on the paper.
+**v0.19.1 — "Clean Lines"** (8 Dec 2026)
+- Untimed tests show a count-up clock with the time spent so far.
+- Ctrl+Enter saves a note; Esc closes it.
+- A chosen letter in a matching dropdown shows bold blue, so finished rows
+  read as done.
+- Closer to the real test: darker answer boxes, tighter spacing, and row
+  flags that stay faint until you need them.
+- Earlier, in v0.19.0: "choose TWO" pairs coloured right after Submit, class
+  tests with hidden results, and iPad fixes.
 
 Every version and what changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
