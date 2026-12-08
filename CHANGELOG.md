@@ -4,6 +4,23 @@ All notable changes to the IELTS Reading Simulator, newest first.
 Each version is also a **tag** on GitHub — open the repository's **"Tags"**
 page to view or restore any of them.
 
+## v0.19.1 — "Clean Lines" — 2026-12-08
+
+### Added
+- **A count-up clock on untimed tests.** With no time limit, the clock shows
+  ⏱ and the time spent so far instead of disappearing. It is saved with
+  progress, stops at Submit and shows the total afterwards.
+- **Ctrl+Enter saves a note** (Cmd+Enter on a Mac); Esc closes it unsaved.
+
+### Changed
+- **A chosen letter looks answered.** In letter-dropdown matching, a picked
+  letter shows bold blue on a light-blue box, with a short ripple, so a
+  finished row reads as done. Empty boxes stay white with the number.
+- **Closer to the real test.** Answer boxes have a darker edge, question
+  lines and rows are spaced more tightly, and the flag at the end of each row
+  stays faint until you hover over the row or are on that question (a set
+  flag is always dark).
+
 ## v0.19.0 — "Class Test" — 2026-12-08
 
 ### Added

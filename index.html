@@ -102,6 +102,8 @@ body.previewing #results,body.reviewing #results{margin-top:38px}
   padding:4px 12px;border:1px solid var(--line);border-radius:4px;background:#fafafa;
 }
 #timer.low{color:#fff;background:var(--danger);border-color:var(--danger)}
+#timer.up{color:var(--muted);font-weight:normal}
+#timer.up::before{content:"⏱ ";font-size:.85em}
 #topbar .spacer,#editorTopbar .spacer{flex:1 1 auto}
 .tool-btn{
   display:inline-flex;align-items:center;gap:6px;
@@ -1139,7 +1141,7 @@ mark.hl[data-note-id]{border-bottom:2px dotted rgba(0,0,0,.55)}
 /* The answering screen in the real test's type: Arial, pure black, with room
    for text that wraps around an answer box. */
 #rightpane{font-family:Arial, Helvetica, sans-serif;color:#000}
-#rightpane .qstem{line-height:1.8}
+#rightpane .qstem{line-height:1.55}
 .qgroup .gqrange{font-weight:bold;margin:0 0 4px}
 .qgroup .ginstructions{margin:0 0 18px;line-height:1.5}
 .ginstructions b{font-weight:bold}
@@ -1151,7 +1153,7 @@ mark.hl[data-note-id]{border-bottom:2px dotted rgba(0,0,0,.55)}
   display:inline-block;background:#fff3cd;border:1px solid #e0c060;
   padding:3px 8px;border-radius:4px;font-size:13px;margin:0 0 10px;font-weight:bold;
 }
-.question{margin:0 0 16px;padding:8px;border-radius:6px}
+.question{margin:0 0 10px;padding:4px 8px;border-radius:6px}
 /* No frame around the current question (as in the real test): only the answer
    box shows focus. highlightCurrent() still marks .current, so the number bar,
    the bar's Flag button and the flag icons follow the student. */
@@ -1183,6 +1185,8 @@ mark.hl[data-note-id]{border-bottom:2px dotted rgba(0,0,0,.55)}
 /* While answering, an empty box shows its question number, centred and bold
    (a placeholder: never the value, see numberInBox). Typed text sits left. */
 .completion-input{background:#fff}
+/* The real test's boxes have a dark, crisp edge; ours were pale grey. */
+.completion-input,.match-letter{border-color:#7a7a7a}
 .completion-input.num-in-box::placeholder{color:#000;-webkit-text-fill-color:#000;font-weight:bold;opacity:1}
 .completion-input.num-in-box:placeholder-shown{text-align:center}
 /* Clicked into: the caret starts at the left, so the centred number steps
@@ -1252,12 +1256,12 @@ table.qtable th{background:var(--banner);font-weight:bold}
 .match-row .qstem{flex:1 1 auto}
 /* Matching, real-test layout: [box with the number] [stem] [flag icon], then
    "List of options" with chips underneath. */
-.match-list .match-row{align-items:center;gap:18px;margin:0 0 12px;padding:4px 6px}
-.match-list .qstem{line-height:1.6;flex:1 1 0;min-width:0} /* shrink, never wrap below the box */
+.match-list .match-row{align-items:center;gap:18px;margin:0 0 6px;padding:2px 6px}
+.match-list .qstem{line-height:1.5;flex:1 1 0;min-width:0} /* shrink, never wrap below the box */
 .match-zone{flex:0 0 210px;min-height:40px;border:1.5px dashed #c8c8c8;border-radius:6px;padding:2px 6px;cursor:pointer}
 .match-zone.filled{border:1.5px solid #9a9a9a}
 .match-zone .tile{border:none;background:transparent;font-weight:normal;padding:4px 6px;min-width:0;text-align:center;white-space:normal;line-height:1.35}
-.flag-btn.flag-icon{border:none;background:none;padding:2px 6px;font-size:17px;line-height:1;color:#555;opacity:.45}
+.flag-btn.flag-icon{border:none;background:none;padding:2px 6px;font-size:17px;line-height:1;color:#555;opacity:.15} /* faint until the row is hovered or current */
 .flag-btn.flag-icon:hover,.match-row:hover .flag-icon,.match-row.current .flag-icon{opacity:1}
 .flag-btn.flag-icon.on{opacity:1;background:none;color:var(--flag)}
 #rightpane.reviewing .match-zone::before{content:none} /* the number is outside the box in review */
@@ -1277,9 +1281,15 @@ table.qtable th{background:var(--banner);font-weight:bold}
    question number centred and bold (see renderMatchingLetters). */
 .match-letter{flex:0 0 78px;height:36px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:#fff;color:#000;font:inherit;text-align:center;text-align-last:center;cursor:pointer}
 .match-letter.empty{font-weight:bold}
+/* Chosen: the letter in bold blue on a light-blue box, so a finished row
+   reads as done at a glance (empty boxes stay white with the number). */
+.match-letter:not(.empty):not(:disabled){font-weight:bold;color:#1d4f91;background:#eaf2fc;border-color:#1d4f91}
+.match-letter.just-set{animation:box-set .3s ease-out}
+@keyframes box-set{0%{box-shadow:0 0 0 0 rgba(29,79,145,.45)}100%{box-shadow:0 0 0 6px rgba(29,79,145,0)}}
+@media (prefers-reduced-motion:reduce){ .match-letter.just-set{animation:none} }
 .match-letter:focus{outline:2px solid var(--accent)}
 .match-letter:disabled{opacity:1;color:#000;background:#fff;cursor:default}
-.match-letters .match-row{gap:16px;margin:0 0 10px}
+.match-letters .match-row{gap:16px;margin:0 0 6px}
 .match-optbox{margin:4px 0 16px}
 .match-optbox .gtitle{text-align:center;margin:0 0 6px}
 .diagram-wrap{position:relative;display:inline-block;max-width:100%;margin-top:8px}
@@ -1968,7 +1978,7 @@ const DEFAULTS = { time: 20 }; // minutes, if a test omits it
 // results). Bump APP_VERSION with each release: tools/publish.py refuses to
 // publish if it differs from the newest version in CHANGELOG.md. The author's
 // mark is APP_WATERMARK; empty shows the version alone.
-const APP_VERSION = "0.19.0";
+const APP_VERSION = "0.19.1";
 const APP_WATERMARK = "lightclaw014";
 // Minutes a test runs for. 0 is a real answer — an untimed file, handed out as
 // class work or homework — so it can't go through `test.time || DEFAULTS`.
@@ -3301,6 +3311,7 @@ const State = {
   annotations:[], // [{id,text,quote,part,pane}] notes anchored to highlights, shown in the Notes panel
   notes:"",       // legacy free scratch note (no longer surfaced; kept for old saves)
   remaining:0,    // seconds
+  elapsed:0,      // seconds spent so far on an untimed test (the count-up clock)
   split:50,       // left pane %
   zoom:1,         // student text-zoom factor (view only; never mutates the test)
   submitted:false,
@@ -4804,6 +4815,8 @@ function renderMatchingLetters(group){
     select.onchange = ()=>{
       State.answers[q.n] = select.value || "";
       markEmpty();
+      select.classList.remove("just-set");
+      if(select.value){ void select.offsetWidth; select.classList.add("just-set"); }
       commitAnswer();
     };
 
@@ -10211,7 +10224,7 @@ function saveState(){
       studentName:State.studentName,
       answers:State.answers, flags:State.flags, highlights:State.highlights,
       rightHighlights:State.rightHighlights, annotations:State.annotations,
-      notes:State.notes, remaining:State.remaining, split:State.split, zoom:State.zoom,
+      notes:State.notes, remaining:State.remaining, elapsed:State.elapsed, split:State.split, zoom:State.zoom,
       currentN:State.currentN, submitted:State.submitted, attemptNo:State.attemptNo,
       audio:State.audio, second:State.second, attemptId:State.attemptId, sentKey:State.sentKey
     }));
@@ -10233,6 +10246,7 @@ function loadState(){
     State.annotations = s.annotations||[];
     State.notes = s.notes||"";
     State.remaining = s.remaining||0;
+    State.elapsed = s.elapsed||0;
     State.split = s.split||50;
     State.zoom = s.zoom||1;
     State.currentN = s.currentN||1;
@@ -10792,6 +10806,7 @@ function startTest(test, presetName, preview){
   // reset then try restoring saved progress
   State.answers={}; State.flags={}; State.highlights={}; State.rightHighlights={}; State.annotations=[]; State.notes="";
   State.remaining = testMinutes(test)*60;
+  State.elapsed = 0;
   State.split=50; State.zoom=1; State.currentN=1; State.submitted=false; State.partIndex=0; State.attemptNo=0; State.reveal={};
   State.figureOpen={}; State.figureZoom={}; State.audio={}; State.second={};
   State.attemptId = ""; State.sentKey = ""; sendState = "";
@@ -10850,6 +10865,7 @@ function loadCompletedAttempt(test, attempt, fromFile){
   State.annotations = attempt.annotations || [];
   State.notes = attempt.notes || "";
   State.remaining = attempt.remaining || 0;
+  State.elapsed = attempt.elapsed || 0;
   State.split = attempt.split || 50;
   State.zoom = attempt.zoom || 1;
   State.currentN = attempt.currentN || 1;
@@ -12311,9 +12327,18 @@ function showEvidence(row){
 function startTimer(){
   if(State.timerId) clearInterval(State.timerId);
   renderTimer();
-  // An untimed file (class work, homework) has no clock and never submits
-  // itself: the student stops when they are done.
-  if(!testMinutes(State.test)) return;
+  // An untimed file (class work, homework) never submits itself: the clock
+  // counts up instead, so the student can see how long they have taken.
+  if(!testMinutes(State.test)){
+    if(State.submitted) return;
+    State.timerId = setInterval(()=>{
+      if(State.submitted){ clearInterval(State.timerId); return; }
+      State.elapsed = (State.elapsed||0) + 1;
+      renderTimer();
+      if(State.elapsed % 10 === 0) saveState();
+    },1000);
+    return;
+  }
   State.timerId = setInterval(()=>{
     if(State.submitted){ clearInterval(State.timerId); return; }
     State.remaining--;
@@ -12329,8 +12354,17 @@ function startTimer(){
 }
 function renderTimer(){
   const t = $("#timer");
-  if(!testMinutes(State.test)){ t.classList.add("hidden"); return; }
   t.classList.remove("hidden");
+  if(!testMinutes(State.test)){
+    // A finished attempt saved before the clock existed has no time to show.
+    if(State.submitted && !State.elapsed){ t.classList.add("hidden"); return; }
+    const e = State.elapsed||0, h = Math.floor(e/3600), m = Math.floor(e%3600/60), sec = e%60;
+    t.textContent = (h ? h + ":" : "") + (m<10?"0":"") + m + ":" + (sec<10?"0":"") + sec;
+    t.classList.add("up"); t.classList.remove("low");
+    t.title = "Time spent (no time limit)";
+    return;
+  }
+  t.classList.remove("up"); t.title = "Time left";
   const m = Math.floor(State.remaining/60), s = State.remaining%60;
   t.textContent = (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
   t.classList.toggle("low", State.remaining < 300); // red under 5:00
@@ -12538,14 +12572,19 @@ function noteEditorEl(){
   _noteEditor = document.createElement("div");
   _noteEditor.id = "hlNoteEditor";
   _noteEditor.innerHTML =
-    '<textarea id="hlNoteText" rows="4" placeholder="Type your note…"></textarea>' +
+    '<textarea id="hlNoteText" rows="4" placeholder="Type your note… (Ctrl+Enter to save)"></textarea>' +
     '<div class="note-ed-actions">' +
-      '<button id="hlNoteSave" class="primary">Save note</button>' +
+      '<button id="hlNoteSave" class="primary" title="Ctrl+Enter">Save note</button>' +
       '<button id="hlNoteDelete" class="danger">Delete</button>' +
       '<button id="hlNoteCancel">Cancel</button>' +
     '</div>';
   document.body.appendChild(_noteEditor);
   _noteEditor.addEventListener("mousedown", e=> e.stopPropagation());
+  // Ctrl+Enter (Cmd+Enter on a Mac) saves; Esc closes without saving.
+  _noteEditor.querySelector("#hlNoteText").addEventListener("keydown", e=>{
+    if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); _noteEditor.querySelector("#hlNoteSave").click(); }
+    else if(e.key === "Escape"){ e.preventDefault(); hideNoteEditor(); }
+  });
   return _noteEditor;
 }
 function hideNoteEditor(){ noteEditorEl().classList.remove("open"); }
@@ -13900,7 +13939,7 @@ function buildAttempt(){
     studentName: State.studentName || "",
     answers: State.answers, flags: State.flags, highlights: State.highlights,
     rightHighlights: State.rightHighlights, annotations: State.annotations,
-    notes: State.notes, remaining: State.remaining, currentN: State.currentN,
+    notes: State.notes, remaining: State.remaining, elapsed: State.elapsed || 0, currentN: State.currentN,
     split: State.split, zoom: State.zoom, submitted: State.submitted,
     attemptNo: State.attemptNo || 1, second: State.second || {}
   };
