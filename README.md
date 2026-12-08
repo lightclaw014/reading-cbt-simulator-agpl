@@ -14,20 +14,16 @@ teacher's own Google Sheet, and says so on screen.
 
 ## What's new
 
-**v0.18.0 — "Real Test"** (30 Nov 2026)
-- The answering screen looks like the computer-delivered IELTS test: question
-  numbers inside the answer boxes, bulleted notes, bold "Questions X–Y"
-  headings and instruction key words, compact True/False and multiple-choice
-  answers, a green bar over answered numbers, and no frame around the current
-  question.
-- Matching as on the real test: chips to drag for headings, endings and names;
-  a box of statements with letter-only dropdowns for information,
-  classification and features. A new `style:` line picks which.
-- Flag a question from the bottom bar, or right-click / long-press its number.
-- A new listening sample with real recordings that uses every listening
-  question type.
-- Earlier, in v0.17: homework results to the teacher's own Google Sheet and
-  picking initials from a class list.
+**v0.19.0 — "Class Test"** (8 Dec 2026)
+- "Choose TWO" questions are coloured right on the number strip after Submit
+  (they always showed red before, even when both letters were correct).
+- Class tests on the homework site: `--hide-results` shows students only
+  "Submitted" and their answer code, while results still go to the Sheet.
+- Works properly on an iPad: Submit in in-app viewers, highlighting and notes
+  with a finger, and the bottom bar kept on screen.
+- "ONE WORD AND/OR A NUMBER" no longer counts the number as a word.
+- Earlier, in v0.18: an answering screen that looks like the real test, and
+  matching with chips or letter dropdowns as on the paper.
 
 Every version and what changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
