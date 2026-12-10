@@ -14,15 +14,11 @@ teacher's own Google Sheet, and says so on screen.
 
 ## What's new
 
-**v0.19.1 — "Clean Lines"** (8 Dec 2026)
-- Untimed tests show a count-up clock with the time spent so far.
-- Ctrl+Enter saves a note; Esc closes it.
-- A chosen letter in a matching dropdown shows bold blue, so finished rows
-  read as done.
-- Closer to the real test: darker answer boxes, tighter spacing, and row
-  flags that stay faint until you need them.
-- Earlier, in v0.19.0: "choose TWO" pairs coloured right after Submit, class
-  tests with hidden results, and iPad fixes.
+**v0.19.2 — "Letters Only"** (10 Dec 2026)
+- Letter dropdowns list only the letters: the question number shows in an
+  empty box but is no longer a choice. A **Clear** option empties a box.
+- Earlier, in v0.19.1: a count-up clock on untimed tests, Ctrl+Enter to save
+  a note, answered letters in bold blue, and tighter, cleaner spacing.
 
 Every version and what changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
