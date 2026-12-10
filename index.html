@@ -163,6 +163,9 @@ body.previewing #results,body.reviewing #results{margin-top:38px}
 #panes.listening #leftpane,#panes.listening #divider{display:none}
 #panes.listening #rightpane{flex:1 1 100%}
 #panes.listening #rightpane>*{max-width:840px;margin-left:auto;margin-right:auto}
+/* Groups laid out side by side (map grid, matching with its options beside
+   the rows) need the room: they get the full width of the screen. */
+#panes.listening #rightpane>.qgroup-wide{max-width:1240px}
 /* Listening EDITOR: single column too. The panes stack vertically, the divider
    is gone, and the transcript (passage) editor sits above the question editor —
    collapsed by default (toggle in the banner), so a listening edit session is a
@@ -1292,6 +1295,38 @@ table.qtable th{background:var(--banner);font-weight:bold}
 .match-letters .match-row{gap:16px;margin:0 0 6px}
 .match-optbox{margin:4px 0 16px}
 .match-optbox .gtitle{text-align:center;margin:0 0 6px}
+/* Chip matching: the rows on the left, "List of options" beside them, the
+   chips one under another — and stacked when the pane is too narrow. */
+.match-split{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 56px}
+.match-split .match-list{flex:1 1 440px;min-width:0}
+.match-split .match-options{flex:1 1 280px;min-width:0;max-width:520px;margin-top:0}
+.match-split .chip-bank{flex-direction:column;align-items:flex-start}
+/* Map / plan labelling grid (renderMatchingGrid): picture left, a letter
+   grid right; each row is a grid on the same columns so they line up. */
+.mgrid-layout{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 40px}
+.mgrid-fig{flex:1 1 420px;min-width:0;max-width:760px}
+.mgrid-fig .test-figure{margin:0}
+.mgrid{--mg-cell:40px;flex:0 1 auto;max-width:100%;overflow-x:auto;border:1px solid #bdbdbd;border-radius:4px}
+.mgrid .gtitle{margin:8px 12px}
+.mgrid-head,.mgrid-row{display:grid;grid-template-columns:var(--mg-item) repeat(var(--mg-cols),var(--mg-cell)) 34px;align-items:stretch}
+.mgrid-head{font-weight:bold;text-align:center;border-bottom:2px solid #555}
+.mgrid-head span{padding:9px 0}
+.mgrid-row.question{margin:0;padding:0;border-radius:0;border-bottom:1px solid #d6d6d6}
+.mgrid-row.question:last-child{border-bottom:none}
+.mgrid-row:hover,.mgrid-row.current{background:#f7f9fc}
+.mgrid-item{display:flex;align-items:baseline;gap:10px;padding:11px 12px 11px 10px;border-right:1px solid #bdbdbd}
+.mgrid .mgrid-n.qnum{flex:0 0 auto;display:inline;min-width:0;height:auto;padding:0;background:none;color:#000;font-size:inherit}
+.mgrid .mgrid-n.rv-ok,.mgrid .mgrid-n.rv-bad{padding:1px 6px;border-radius:4px}
+.mgrid-cell{display:flex;align-items:center;justify-content:center;min-height:44px;border-right:1px solid #e3e3e3;cursor:pointer;transition:background-color .15s ease}
+.mgrid-cell input{width:18px;height:18px;margin:0;cursor:pointer;accent-color:#1d4f91}
+.mgrid-cell input:disabled{cursor:default}
+.mgrid-cell.on{background:#eaf2fc}
+.mgrid-cell.rv-ok{background:#d9efe0}
+.mgrid-cell.rv-bad{background:#f6dcd8}
+.mgrid-row>.flag-icon{align-self:center;justify-self:center}
+.mgrid-row>.rev-strip,.mgrid-row>.rl-strip{grid-column:1/-1;margin:0 10px 8px}
+@media (max-width:640px){ .mgrid{--mg-cell:34px} }
+@media (prefers-reduced-motion:reduce){ .mgrid-cell{transition:none} }
 .diagram-wrap{position:relative;display:inline-block;max-width:100%;margin-top:8px}
 .diagram-wrap img{display:block;max-width:100%;height:auto}
 .diagram-wrap .dropzone{position:absolute;transform:translate(-50%,-50%)}
@@ -1978,7 +2013,7 @@ const DEFAULTS = { time: 20 }; // minutes, if a test omits it
 // results). Bump APP_VERSION with each release: tools/publish.py refuses to
 // publish if it differs from the newest version in CHANGELOG.md. The author's
 // mark is APP_WATERMARK; empty shows the version alone.
-const APP_VERSION = "0.19.1";
+const APP_VERSION = "0.19.2";
 const APP_WATERMARK = "lightclaw014";
 // Minutes a test runs for. 0 is a real answer — an untimed file, handed out as
 // class work or homework — so it can't go through `test.time || DEFAULTS`.
@@ -3172,7 +3207,7 @@ function validateTest(test){
       // options. A warning, never an error: the test still loads, and only the
       // teacher sees it (import alert, editor checks, console).
       if(["matching","labelling","summary_drag","flow_chart"].includes(group.type) && !group.reusable &&
-         !isTypedMode(group) && !(group.type === "matching" && matchLayout(group) === "letters") && group.options && group.options.length){
+         !isTypedMode(group) && !(group.type === "matching" && matchLayout(group) !== "chips") && group.options && group.options.length){
         const keys = (group.questions||[]).map(q=> q.answer).filter(Boolean);
         const dupes = keys.filter((l, i)=> keys.indexOf(l) !== i).filter((l, i, a)=> a.indexOf(l) === i);
         const problems = [];
@@ -4668,9 +4703,13 @@ function renderDnD(group, buildZones){
 // options (statements) get letters, short ones (names, places) get text.
 // Options that are only a letter ("Paragraph B", or blank) are letters too.
 const MATCH_CHIP_MAX_CHARS = 40, MATCH_CHIP_MAX_WORDS = 5;
+// A name that only repeats its own letter ("Building A", "Room C", "Site B" —
+// one or two words, then that letter) says nothing the letter doesn't.
 function matchOptionIsBare(o){
   const t = plainText(o.text || "").trim();
-  return !t || t.toUpperCase() === o.letter || /^(paragraph|section|part)\s+[a-z]$/i.test(t);
+  if(!t || t.toUpperCase() === o.letter || /^(paragraph|section|part)\s+[a-z]$/i.test(t)) return true;
+  const m = t.match(/^[a-z]+(?:\s+[a-z]+)?\s+([a-z])$/i);
+  return !!(m && m[1].toUpperCase() === String(o.letter || "").toUpperCase());
 }
 function matchOptionsLong(group){
   return (group.options || []).some(o=>{
@@ -4689,7 +4728,10 @@ function matchStyles(){ return ["headings", "endings", "information", "classific
 // information and classification are letters; features (or no style) go by
 // the options — statements get letters, names get chips. An author's `chips:`
 // line asks for chips; an old `display: dropdown` group gets letters.
+// A map or plan whose letters are on the picture gets the real test's grid
+// first (see matchGridFits) — whatever else the group says, short of `chips:`.
 function matchLayout(group){
+  if(matchGridFits(group)) return "grid";
   if(group.display === "dropdown") return "letters";
   if(group.style === "headings" || group.style === "endings") return "chips";
   if(group.style === "information" || group.style === "classification") return "letters";
@@ -4709,9 +4751,16 @@ function makeFlagIcon(n){
 // then "List of options": the full options as a boxed list when the chips are
 // letters only, and the chips themselves (renderDnD drops the bank in the slot).
 RENDERERS.matching = function(group){
-  if(matchLayout(group) === "letters") return renderMatchingLetters(group);
+  const layout = matchLayout(group);
+  if(layout === "grid") return renderMatchingGrid(group);
+  if(layout === "letters") return renderMatchingLetters(group);
   return renderDnD(group, (wrap)=>{
     const info = [];
+    // Rows on the left, "List of options" beside them when there is room (as
+    // the real test lays it out); flex-wrap stacks them on a narrow pane.
+    const split = document.createElement("div");
+    split.className = "match-split";
+    wrap.classList.add("qgroup-wide");
     const list = document.createElement("div");
     list.className = "match-list";
     group.questions.forEach(q=>{
@@ -4729,7 +4778,8 @@ RENDERERS.matching = function(group){
       list.appendChild(row);
       info.push({n:q.n, zoneEl:zone});
     });
-    wrap.appendChild(list);
+    split.appendChild(list);
+    wrap.appendChild(split);
 
     const sec = document.createElement("div");
     sec.className = "match-options";
@@ -4758,10 +4808,99 @@ RENDERERS.matching = function(group){
     const slot = document.createElement("div");
     sec.appendChild(slot);
     wrap._bankSlot = slot;
-    wrap.appendChild(sec);
+    split.appendChild(sec);
     return info;
   });
 };
+
+// Map / plan labelling, as the real test draws it: the picture on the left and
+// a grid on the right — a column per letter, a row per place, one radio button
+// to tick in each row. It fits a group with a picture whose options are only
+// their letters ("Building A", or blank: the letters are on the picture), at
+// most 12 of them. An author's `chips:` line keeps the drag-and-drop chips.
+// Answers are stored as the single letter every matching layout stores.
+const MATCH_GRID_MAX = 12;
+function matchGridFits(group){
+  if(group.chips) return false;
+  const opts = group.options || [];
+  return !!(group.figure && group.figure.id) && opts.length >= 2 && opts.length <= MATCH_GRID_MAX
+    && opts.every(matchOptionIsBare);
+}
+function renderMatchingGrid(group){
+  const wrap = groupShell(group);
+  wrap.classList.add("qgroup-wide");
+  const opts = group.options || [];
+  const layout = document.createElement("div");
+  layout.className = "mgrid-layout";
+  // groupShell put the picture under the instructions: move it to the left.
+  const fig = wrap.querySelector(":scope > figure.test-figure");
+  const figCol = document.createElement("div");
+  figCol.className = "mgrid-fig";
+  if(fig) figCol.appendChild(fig);
+  layout.appendChild(figCol);
+
+  const grid = document.createElement("div");
+  grid.className = "mgrid";
+  // Every row is its own grid on the same columns, so the columns line up
+  // without a <table> (the review strip drops into a row as a full-width line).
+  // The place column is as wide as the longest place name, up to 16em.
+  const longest = (group.questions || []).reduce((m, q)=> Math.max(m, plainText(q.stem || "").length), 4);
+  grid.style.setProperty("--mg-cols", opts.length);
+  grid.style.setProperty("--mg-item", "min(" + (longest + 4) + "ch, 16em)");
+  if(wrap._titleEl){ grid.appendChild(wrap._titleEl); wrap._titleEl = null; }
+  const head = document.createElement("div");
+  head.className = "mgrid-head";
+  head.setAttribute("aria-hidden", "true");
+  head.appendChild(document.createElement("span"));
+  opts.forEach(o=>{ const s = document.createElement("span"); s.textContent = o.letter; head.appendChild(s); });
+  head.appendChild(document.createElement("span"));
+  grid.appendChild(head);
+
+  group.questions.forEach(q=>{
+    const row = document.createElement("div");
+    row.className = "mgrid-row question";
+    row.id = "q-anchor-" + q.n;
+    row.dataset.n = q.n;
+    row.setAttribute("role", "radiogroup");
+    row.setAttribute("aria-label", "Question " + q.n + ": " + plainText(q.stem || ""));
+    const item = document.createElement("div");
+    item.className = "mgrid-item";
+    const num = document.createElement("span"); num.className = "qnum mgrid-n"; num.textContent = q.n;
+    const stem = document.createElement("div"); stem.className = "qstem"; setFormatted(stem, q.stem);
+    item.appendChild(num); item.appendChild(stem);
+    row.appendChild(item);
+    const cells = [];
+    const mark = ()=> cells.forEach(c=> c.classList.toggle("on", c.firstChild.checked));
+    opts.forEach(o=>{
+      const cell = document.createElement("label");
+      cell.className = "mgrid-cell";
+      const r = document.createElement("input");
+      r.type = "radio";
+      r.name = "mgrid-" + q.n;
+      r.value = o.letter;
+      r.disabled = locked();
+      r.checked = State.answers[q.n] === o.letter;
+      r.setAttribute("aria-label", o.letter);
+      // A second click on the ticked letter clears the row (a radio can't
+      // otherwise be emptied). Arrow keys arrive here as clicks too.
+      r.addEventListener("click", ()=>{
+        if(locked()) return;
+        if(State.answers[q.n] === o.letter){ r.checked = false; State.answers[q.n] = ""; }
+        else State.answers[q.n] = o.letter;
+        mark(); commitAnswer();
+      });
+      cell.appendChild(r);
+      cells.push(cell);
+      row.appendChild(cell);
+    });
+    mark();
+    row.appendChild(makeFlagIcon(q.n));
+    grid.appendChild(row);
+  });
+  layout.appendChild(grid);
+  wrap.appendChild(layout);
+  return wrap;
+}
 
 // Letter-answer matching (information, classification, features with long
 // options — and every old `display: dropdown` group), as on the paper: the
@@ -4802,6 +4941,9 @@ function renderMatchingLetters(group){
     select.setAttribute("aria-label", "Question " + q.n);
     const blank = document.createElement("option");
     blank.value = ""; blank.textContent = locked() ? "" : String(q.n); // the number lives outside after Submit
+    // The number shows in the closed box only: hidden, it is not offered as a
+    // choice in the open list, which holds just the letters.
+    blank.hidden = true;
     select.appendChild(blank);
     opts.forEach(o=>{
       const opt = document.createElement("option");
@@ -4810,9 +4952,15 @@ function renderMatchingLetters(group){
       if(State.answers[q.n] === o.letter) opt.selected = true;
       select.appendChild(opt);
     });
-    const markEmpty = ()=> select.classList.toggle("empty", !select.value);
+    // With the number gone from the list, "Clear" (offered only once a letter
+    // is chosen) takes the answer back to empty.
+    const clear = document.createElement("option");
+    clear.value = "-"; clear.textContent = "Clear";
+    select.appendChild(clear);
+    const markEmpty = ()=>{ select.classList.toggle("empty", !select.value); clear.hidden = !select.value; };
     markEmpty();
     select.onchange = ()=>{
+      if(select.value === "-") select.selectedIndex = 0;
       State.answers[q.n] = select.value || "";
       markEmpty();
       select.classList.remove("just-set");
@@ -11799,6 +11947,9 @@ function paintVerdict(q, host, ok){
   // typed box, so re-listening never makes it editable).
   const sel = host && host.querySelector("select.match-letter");
   if(sel){ sel.classList.remove("rv-ok", "rv-bad"); sel.classList.add(cls); }
+  // A map grid row: the ticked cell takes it.
+  const cell = host && host.querySelector(".mgrid-cell.on");
+  if(cell){ cell.classList.remove("rv-ok", "rv-bad"); cell.classList.add(cls); }
   return box;
 }
 function revRow(g, q, loose){
@@ -15782,6 +15933,59 @@ function selfCheckCases(){
     const nolim = parseMarkdown(scMd("completion", "limit: ONE WORD ONLY\ninstructions: Complete the notes.\nQ. a ___\nA. x\n"));
     asStudent(lim, ()=>{ if(RENDERERS.completion(lim.parts[0].groups[0]).querySelector(".glimit")) throw new Error("the limit chip repeated the instructions"); });
     asStudent(nolim, ()=>{ if(!RENDERERS.completion(nolim.parts[0].groups[0]).querySelector(".glimit")) throw new Error("the limit chip went missing"); });
+  });
+
+  test("Map labelling: a letter grid beside the picture, no legend, answers as letters", ()=>{
+    const g1 = t=> t.parts[0].groups[0];
+    if(!matchOptionIsBare({ letter:"B", text:"Building B" }) || !matchOptionIsBare({ letter:"C", text:"Car park C" }))
+      throw new Error("'Building B' was not taken as a bare letter");
+    if(matchOptionIsBare({ letter:"A", text:"Vitamin C" }) || matchOptionIsBare({ letter:"A", text:"Emma" }))
+      throw new Error("a real option name was taken as bare");
+    const opts = "options:\nA. Building A\nB. Building B\nC. Building C\n\n";
+    const qs = "Q. Exhibition\nA. B\nQ. Baths\nA. B\n";
+    const map = parseMarkdown(scMd("matching", "display: dropdown\nfigure: site-map\n" + opts + qs));
+    if(matchLayout(g1(map)) !== "grid") throw new Error("a picture with letter-only options did not get the grid");
+    if(validateTest(map).warnings.some(w=> /reusable/.test(w))) throw new Error("a repeated letter in a grid was warned about");
+    const noFig = parseMarkdown(scMd("matching", opts + qs));
+    if(matchLayout(g1(noFig)) === "grid") throw new Error("the grid appeared without a picture");
+    const chips = parseMarkdown(scMd("matching", "chips: text\nfigure: site-map\n" + opts + qs));
+    if(matchLayout(g1(chips)) !== "chips") throw new Error("chips: did not keep the chips");
+    asStudent(map, ()=>{
+      const el = RENDERERS.matching(g1(map));
+      if(el.querySelector(".match-optlist")) throw new Error("the Building A… legend was drawn");
+      if(!el.classList.contains("qgroup-wide")) throw new Error("the grid group is not full-width");
+      if(!el.querySelector(".mgrid-fig figure.test-figure")) throw new Error("the picture is not in the left column");
+      const head = Array.from(el.querySelectorAll(".mgrid-head span")).map(s=> s.textContent).join("");
+      if(head !== "ABC") throw new Error("the column heads read " + head);
+      const row = el.querySelector(".mgrid-row");
+      const radios = row.querySelectorAll('input[type="radio"]');
+      if(radios.length !== 3 || row.id !== "q-anchor-" + g1(map).questions[0].n) throw new Error("the first row is not 3 radios on its anchor");
+      radios[1].click();
+      if(State.answers[g1(map).questions[0].n] !== "B") throw new Error("ticking B stored " + State.answers[g1(map).questions[0].n]);
+      if(!radios[1].parentElement.classList.contains("on")) throw new Error("the ticked cell is not marked");
+      radios[1].click();
+      if(State.answers[g1(map).questions[0].n]) throw new Error("a second click did not clear the row");
+      // Review: the radios are locked, the number goes outside-coloured and
+      // the ticked cell takes the verdict.
+      const q0 = g1(map).questions[0];
+      State.answers[q0.n] = "C"; State.submitted = true;
+      const done = RENDERERS.matching(g1(map));
+      const r0 = done.querySelector(".mgrid-row");
+      if(!Array.from(r0.querySelectorAll("input")).every(i=> i.disabled)) throw new Error("the grid stayed clickable after Submit");
+      paintVerdict(q0, r0, false);
+      if(!r0.querySelector(".mgrid-cell.on.rv-bad") || !r0.querySelector(".qnum.rv-bad")) throw new Error("a wrong tick was not painted red");
+    });
+  });
+
+  test("Chip matching: List of options sits beside the rows", ()=>{
+    const t = parseMarkdown(scMd("matching", "options:\nA. the flat\nB. the house\nC. the hostel\n\nQ. a garden\nA. B\n"));
+    asStudent(t, ()=>{
+      const el = RENDERERS.matching(t.parts[0].groups[0]);
+      const split = el.querySelector(".match-split");
+      if(!split || !split.querySelector(":scope > .match-list") || !split.querySelector(":scope > .match-options .chip-bank"))
+        throw new Error("the rows and the options are not side by side");
+      if(!el.classList.contains("qgroup-wide")) throw new Error("the chips group is not full-width");
+    });
   });
 
   test("Letter-answer matching: boxed statements, letter-only dropdowns, any letter twice", ()=>{

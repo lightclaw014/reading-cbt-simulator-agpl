@@ -4,6 +4,28 @@ All notable changes to the IELTS Reading Simulator, newest first.
 Each version is also a **tag** on GitHub — open the repository's **"Tags"**
 page to view or restore any of them.
 
+## Unreleased
+
+### Changed
+- **Map and plan labelling looks like the real test.** A matching group with
+  a picture whose options are only their letters ("Building A") now shows the
+  picture on the left and a letter grid on the right: one radio button to
+  tick per row. The picture and the questions are on screen together, and the
+  "Building A … Building I" box that repeated the picture is gone.
+- **"List of options" sits beside the questions** in drag-and-drop matching,
+  with the chips one under another, when the screen is wide enough.
+- **Side-by-side groups use the full width** of a listening test instead of
+  the narrow reading column.
+- **Options that only repeat their letter** ("Building A", "Room C") no
+  longer get a separate list box in letter-dropdown matching either.
+
+## v0.19.2 — "Letters Only" — 2026-12-10
+
+### Fixed
+- **The question number is no longer a choice in letter dropdowns.** An empty
+  box still shows its number, but the open list now holds only the letters.
+  Once a letter is chosen, a **Clear** option at the bottom empties the box.
+
 ## v0.19.1 — "Clean Lines" — 2026-12-08
 
 ### Added

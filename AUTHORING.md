@@ -606,8 +606,35 @@ letter and wrapped lines indented, then one row per question — a narrow
 **dropdown of letters only** (A, B, C…), the item text, and ⚑. Empty, the
 dropdown shows the question number, centred and bold (it is not an answer).
 Any letter may be chosen any number of times, so `reusable` plays no part and
-is never warned about. Options that are only paragraph letters ("Paragraph A")
-get no box.
+is never warned about. Options that only repeat their letter ("Paragraph A",
+"Building A", "Room C") get no box.
+
+**Map grid** (map and plan labelling, as the real test draws it): when a
+matching group has a `figure:` and every option only repeats its letter
+("Building A", or the letter alone, because the letters are on the picture),
+with 2–12 options, the picture goes on the left and a grid on the right: a
+column per letter, a row per place, and one radio button to tick in each row
+(a second click on the ticked one clears it). This wins over `style:` and
+`display: dropdown`; a `chips:` line keeps the chips instead. Answers and
+grading are the same single letter as every other matching layout, and any
+letter may be used more than once.
+
+```
+### Questions: matching
+figure: mine-map | Melby Coal Mine
+instructions: Label the map below.\nWrite the correct letter, **A–I**, next to Questions 15–20.
+options:
+A. Building A
+B. Building B
+…
+
+Q. Exhibition
+A. C
+```
+
+The chips layout puts **List of options** beside the rows when the screen is
+wide enough, and under them on a narrow one. Grids and side-by-side groups use
+the full width of a listening test instead of the usual reading column.
 
 Which one a group gets is set by an optional `style:` line under the type line:
 
