@@ -2013,7 +2013,7 @@ const DEFAULTS = { time: 20 }; // minutes, if a test omits it
 // results). Bump APP_VERSION with each release: tools/publish.py refuses to
 // publish if it differs from the newest version in CHANGELOG.md. The author's
 // mark is APP_WATERMARK; empty shows the version alone.
-const APP_VERSION = "0.19.2";
+const APP_VERSION = "0.20.0";
 const APP_WATERMARK = "lightclaw014";
 // Minutes a test runs for. 0 is a real answer — an untimed file, handed out as
 // class work or homework — so it can't go through `test.time || DEFAULTS`.
@@ -16008,9 +16008,16 @@ function selfCheckCases(){
       const box = el.querySelector(".match-optbox");
       if(!box || !/List of statements/.test(box.textContent)) throw new Error("the statements box is missing or not headed by the title");
       const sel = el.querySelector(".match-row select.match-letter");
-      const texts = Array.from(sel.options).map(o=> o.textContent).join("|");
-      if(texts !== g.questions[0].n + "|A|B") throw new Error("the dropdown reads " + texts);
+      // Empty: the closed box shows the number (a hidden option), the open
+      // list offers only the letters; Clear appears once a letter is chosen.
+      const shown = ()=> Array.from(sel.options).filter(o=> !o.hidden).map(o=> o.textContent).join("|");
+      if(sel.options[sel.selectedIndex].textContent !== String(g.questions[0].n)) throw new Error("an empty box does not show its number");
+      if(shown() !== "A|B") throw new Error("the open list reads " + shown());
       if(sel.value !== "" || !sel.classList.contains("empty")) throw new Error("an empty dropdown has a value");
+      sel.value = "A"; sel.onchange();
+      if(shown() !== "A|B|Clear") throw new Error("after choosing, the list reads " + shown());
+      sel.value = "-"; sel.onchange();
+      if(sel.value !== "" || State.answers[g.questions[0].n]) throw new Error("Clear did not empty the box");
       if(el.querySelector(".match-row .qnum")) throw new Error("a number badge showed while answering");
     });
   });

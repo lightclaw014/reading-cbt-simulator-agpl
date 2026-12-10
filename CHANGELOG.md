@@ -4,7 +4,10 @@ All notable changes to the IELTS Reading Simulator, newest first.
 Each version is also a **tag** on GitHub — open the repository's **"Tags"**
 page to view or restore any of them.
 
-## Unreleased
+## v0.20.0 — "Side by Side" — 2026-12-10
+
+(The code for these changes was already inside the v0.19.2 file, unannounced;
+this release names them.)
 
 ### Changed
 - **Map and plan labelling looks like the real test.** A matching group with
