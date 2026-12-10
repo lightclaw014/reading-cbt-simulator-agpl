@@ -14,11 +14,14 @@ teacher's own Google Sheet, and says so on screen.
 
 ## What's new
 
-**v0.19.2 — "Letters Only"** (10 Dec 2026)
-- Letter dropdowns list only the letters: the question number shows in an
-  empty box but is no longer a choice. A **Clear** option empties a box.
-- Earlier, in v0.19.1: a count-up clock on untimed tests, Ctrl+Enter to save
-  a note, answered letters in bold blue, and tighter, cleaner spacing.
+**v0.20.0 — "Side by Side"** (10 Dec 2026)
+- Map and plan labelling looks like the real test: the picture on the left,
+  a letter grid on the right with one tick per row, and no list that repeats
+  the letters already on the picture.
+- In drag-and-drop matching, "List of options" sits beside the questions, and
+  side-by-side groups use the full width of a listening test.
+- Earlier, in v0.19.2: letter dropdowns list only the letters, with a
+  **Clear** option to empty a box.
 
 Every version and what changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
