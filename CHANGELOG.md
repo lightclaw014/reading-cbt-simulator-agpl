@@ -4,6 +4,42 @@ All notable changes to the IELTS Reading Simulator, newest first.
 Each version is also a **tag** on GitHub — open the repository's **"Tags"**
 page to view or restore any of them.
 
+## v0.20.1 — "Plain Sight" — 2026-12-11
+
+### Fixed
+- **Show in text on a choose-TWO question goes to the right place.** On
+  Q20–21 it jumped to Part 1 and marked a paragraph near Q12: the group has
+  no single number, so it fell back to Q1. It now names its range and never
+  leaves its own part.
+- **The "Q27 — the answer is marked" chip no longer follows you** onto other
+  parts, the results page or the evidence window.
+- **A choose-TWO answer is marked letter by letter.** In "D, A" against
+  "B, D", the D is shown right and only the A is struck through.
+- **Evidence marks are never saved as highlights.** Highlighting while
+  evidence was shown used to keep the evidence in the passage.
+
+### Changed
+- **Evidence has its own colour.** It is teal, which no highlighter uses,
+  with a thick underline and the question number at its start. While it is
+  shown, the student's own highlights turn into thin underlines, so the
+  evidence stands out in a heavily highlighted passage.
+- **The explanation stays beside the passage.** Show in text, and "Open it
+  in the passage" from the answer key, open a card under the question with
+  the verdict, both answers and why. Before, the explanation disappeared once
+  the passage opened.
+- **The evidence window reads in layers:** a verdict badge, the question,
+  "Your answer" beside "Correct answer", and **Why** in the largest, darkest
+  text. ‹ › and the arrow keys step through the mistakes.
+- **Explanations that go option by option are a list:** one option a line,
+  its letter green (right), red (wrongly chosen) or grey. Words quoted from
+  the passage are set in teal. Option texts are shown in full.
+
+### Added
+- **Show in text on correct answers too**, quietly, so a lucky guess can be
+  checked. A correct answer the student had **flagged** says "You flagged
+  this: right, but were you sure?", carries ⚑ in the answer key, and joins
+  the mistakes in the evidence window's "To check" list.
+
 ## v0.20.0 — "Side by Side" — 2026-12-10
 
 (The code for these changes was already inside the v0.19.2 file, unannounced;

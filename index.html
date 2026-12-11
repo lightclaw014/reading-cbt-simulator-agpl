@@ -318,20 +318,96 @@ mark.hl.hl-pink{background:#f7b6d2}
   color:#2f5c8a;cursor:pointer}
 .akey-ev:hover{border-color:var(--accent);background:#eef4fb}
 /* ---- The evidence window: the paragraph, and how the question went ---- */
-.modal-overlay.ev-window .modal-panel{width:min(860px,95vw);max-width:none;max-height:86vh;padding:0;overflow:hidden}
-.evw-body{display:grid;grid-template-columns:1.4fr 1fr;gap:0;overflow:hidden;min-height:0}
-.evw-passage{padding:16px 18px;overflow:auto;max-height:64vh;border-right:1px solid var(--line);font-size:15px;line-height:1.65}
+.modal-overlay.ev-window .modal-panel{width:min(1000px,95vw);max-width:none;max-height:90vh;padding:0;overflow:hidden}
+.evw-body{display:grid;grid-template-columns:1.1fr 1fr;gap:0;overflow:hidden;min-height:0}
+.evw-passage{padding:16px 18px;overflow:auto;max-height:76vh;border-right:1px solid var(--line);font-size:15px;line-height:1.65}
 .evw-passage .passage{margin:0}
-.evw-q{padding:16px 18px;overflow:auto;max-height:64vh;display:flex;flex-direction:column;gap:10px;background:#fafbfc}
-.evw-verdict b{font-size:15px}
-.evw-verdict.ok b{color:#1a7f37}
-.evw-verdict.bad b{color:var(--danger)}
-.evw-verdict.skip b{color:var(--muted)}
-.evw-stem{font-size:14px;color:var(--ink)}
-.evw-rows{font-size:14px;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
-.evw-why{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
+.evw-q{padding:16px 18px;overflow:auto;max-height:76vh;display:flex;flex-direction:column;gap:10px;background:#fafbfc}
 .evw-note{font-size:13px;color:var(--muted);font-style:italic}
-.evw-go{margin-top:auto;align-self:flex-start}
+.evw-src{font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:var(--ev);margin:0 0 8px}
+.evw-q .evw-go{margin-top:auto;align-self:flex-start;min-height:36px;padding:0 16px;border:1px solid var(--ev);border-radius:18px;
+  background:var(--ev);color:#fff;font-size:14px;font-weight:bold;cursor:pointer;transition:background-color .15s,transform .1s}
+.evw-q .evw-go:hover{background:#0b5f58}
+.evw-q .evw-go:active{transform:scale(.97)}
+.ew-bar .evw-nav{display:flex;align-items:center;gap:4px}
+.ew-bar .evw-nav button{width:30px;height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:15px;line-height:1;color:var(--ink)}
+.ew-bar .evw-nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.ew-bar .evw-nav button:disabled{opacity:.35;cursor:default}
+.ew-bar .evw-count{font-size:12px;color:var(--muted);margin-right:6px;white-space:nowrap}
+/* ---- One question explained: shared by the evidence window and the card that
+   sits under the question in the review. Four layers, each looking like what
+   it is: the verdict (a coloured pill), the question (labelled, plain), the two
+   answers (side by side, wrong struck through, right in green), and the
+   explanation — the reason the student came, so the largest and darkest text,
+   on the evidence's own teal. ---- */
+.xp{display:flex;flex-direction:column;gap:12px}
+.xp-verdict{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:12px;font-size:13px;font-weight:bold}
+.xp-verdict.ok{background:#e3f1e8;color:#1a6b34}
+.xp-verdict.bad{background:#fbe6e3;color:#a3281c}
+.xp-verdict.skip{background:#eceff3;color:#4a5a6b}
+.xp-label{display:block;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#7a8794;margin-bottom:3px}
+.xp-stem{font-size:15px;line-height:1.5;color:var(--ink)}
+.xp-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.xp-answers.stack{grid-template-columns:1fr}
+.xp-ans{padding:8px 12px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:15px;line-height:1.45}
+.xp-ans.right{border-color:#a8d5b5;background:#f4faf6}
+/* One answer a line: a letter badge, then the option's words, which wrap
+   under themselves rather than under the badge. Colour sits on the badge; the
+   words stay dark and plain, so a long option is easy to read. */
+.xp-line{display:flex;align-items:baseline;gap:8px;color:var(--ink)}
+.xp-line + .xp-line{margin-top:6px}
+.xp-line .xp-words{flex:1 1 auto;min-width:0}
+.xp-letter{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;
+  border-radius:6px;font-size:13px;font-weight:bold;background:#eceff3;color:#4a5a6b;position:relative;top:-1px}
+.xp-line.hit .xp-letter{background:#d9efe0;color:#1a6b34}
+.xp-line.miss .xp-letter{background:#fbe1dd;color:#a3281c}
+.xp-line.miss .xp-words{color:#7d4a44;text-decoration:line-through;text-decoration-color:rgba(163,40,28,.45);text-decoration-thickness:1px}
+.xp-ans.yours.skip .xp-line{color:#6b7682;font-style:italic}
+.xp-ans.yours:not(.ok) .xp-line.hit .xp-words, .xp-ans.yours.ok .xp-words{font-weight:bold}
+.xp-ans.right .xp-words{font-weight:bold}
+/* A word or TRUE/FALSE answer (no letters): colour on the words themselves. */
+.xp-ans .xp-line.plain.hit .xp-words{color:#1a6b34}
+.xp-ans .xp-line.plain.miss .xp-words{color:#a3281c;text-decoration-color:rgba(163,40,28,.7)}
+.xp-why{border-left:4px solid var(--ev);background:var(--ev-soft);border-radius:0 8px 8px 0;padding:10px 14px 12px}
+.xp-why .xp-label{color:var(--ev)}
+.xp-why-text{font-size:16px;line-height:1.6;color:var(--ink)}
+.xp-why-lead{font-size:13px;font-weight:bold;color:#2f4b47;margin:2px 0 6px}
+.xp-why-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.xp-why-list li{display:flex;align-items:baseline;gap:9px;font-size:16px;line-height:1.55;color:var(--ink)}
+.xp-why-list li .xp-words{flex:1 1 auto;min-width:0}
+.xp-why-list li.key .xp-letter{background:#1a7f4b;color:#fff}
+.xp-why-list li.wrong .xp-letter{background:#fbe1dd;color:#a3281c}
+.xp-why-list li.other .xp-letter{background:#e3e8ec;color:#56636f}
+.xp-why-list li.other{color:#3d4852}
+/* Words quoted from the passage: the evidence's teal, so they read as the words marked. */
+.xp-quote{color:#0b5f58;font-style:italic}
+.xp-why.none .xp-why-text{font-size:14px;color:var(--muted);font-style:italic}
+/* The card under a question in the review: the explanation stays beside the
+   passage instead of vanishing with the window. */
+.ev-card{width:100%;flex:0 0 100%;box-sizing:border-box;margin:12px 0 4px;padding:12px 14px 14px;border:1px solid #9fd3c9;border-radius:10px;
+  background:#fff;box-shadow:0 4px 16px rgba(15,118,110,.10);animation:ev-card-in .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes ev-card-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ev-card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ev-card-head .ev-card-title{flex:1 1 auto;font-size:13px;font-weight:bold;color:var(--ev)}
+.ev-card-head button{min-height:30px;padding:0 11px;font-size:12px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--ink)}
+.ev-card-head button:hover{border-color:var(--accent);color:var(--accent)}
+.ev-card-head .ev-card-x{width:30px;padding:0;color:var(--muted)}
+.rev-strip.ev-open{display:none}
+/* A right answer's way to its evidence: a quiet link, clearer when the
+   question is pointed at (always half-clear on a tablet). A flagged one is
+   never quiet: right but unsure is the guess worth checking. */
+.rev-strip.rev-right{margin-top:4px;opacity:.5;transition:opacity .15s}
+.question:hover > .rev-right, .rev-loose > .rev-right:hover, .rev-right:focus-within, .rev-strip.rev-right.unsure{opacity:1}
+@media (hover:none){ .rev-strip.rev-right{opacity:.75} }
+.rev-strip.rev-right .rev-n{color:#2d6a41}
+.rev-strip.rev-right .rev-ev{min-height:30px;padding:0 10px;border-color:transparent;background:transparent;color:#4f5d6b;font-size:12px}
+.rev-strip.rev-right .rev-ev:hover{border-color:var(--ev);background:var(--ev-soft);color:var(--ev)}
+.rev-strip.rev-right.unsure .rev-ev{border-color:#e9b97a;color:#8a4b00}
+.rev-unsure{font-size:13px;font-weight:bold;color:#a35a00}
+/* A matching row has room on its right: the link sits there, not on a line of its own. */
+.question.match-row > .rev-strip.rev-right:not(.unsure){width:auto;flex:0 0 auto;margin:0 0 0 auto}
+/* The answer key: a flagged item that came out right carries the flag. */
+.akey-flag{color:var(--flag);font-size:13px;margin-left:6px;font-style:normal}
 @media (max-width:760px){ .evw-body{grid-template-columns:1fr} .evw-passage{border-right:0;border-bottom:1px solid var(--line);max-height:38vh} }
 /* ---- Reviewing a finished test: the verdict under each question ---- */
 .rev-strip{width:100%;flex:0 0 100%;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:8px;padding:2px 0 0;font-size:14px}
@@ -429,10 +505,26 @@ input.rl-live:focus, .rev-strip .rl-box:focus{outline:none;box-shadow:0 0 0 3px 
 .navnum.rev-ok,.navnum.rev-fixed{border-bottom-color:#5aa572;color:#2d6a41;background:#eef7f1;font-weight:bold}
 .navnum.rev-bad,.navnum.rev-skip{border-bottom-color:#c96a5f;color:#94433a;background:#fbf1ef;font-weight:bold}
 /* ---- Evidence review: the words a question was answered from ---- */
-.ev-hit{background:#fff3a3;box-shadow:0 0 0 2px #fff3a3, 0 1px 0 #d9b400;border-radius:2px;
-  animation:ev-in .5s ease-out}
-@keyframes ev-in{0%{background:#ffd34d;box-shadow:0 0 0 6px rgba(255,211,77,.5)}100%{background:#fff3a3;box-shadow:0 0 0 2px #fff3a3, 0 1px 0 #d9b400}}
-.ev-para{box-shadow:-3px 0 0 var(--accent);padding-left:10px;background:#f4f8fd;border-radius:0 4px 4px 0}
+/* Evidence has its own colour, teal, which is in no highlighter: a student who
+   highlights in yellow (or green, blue, pink) can still pick it out. It is a
+   fill AND a thick underline, so it reads even beside a green highlight. The
+   first piece carries the question's number, so the passage says which
+   question it answers. */
+:root{--ev:#0f766e;--ev-fill:#c8ede6;--ev-soft:#eef8f6}
+.ev-hit{background:var(--ev-fill);box-shadow:inset 0 -3px 0 var(--ev);border-radius:3px;padding:1px 1px 0;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;color:#0b2f2b;animation:ev-in .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes ev-in{0%{box-shadow:inset 0 -3px 0 var(--ev),0 0 0 6px rgba(15,118,110,.28)}100%{box-shadow:inset 0 -3px 0 var(--ev),0 0 0 0 rgba(15,118,110,0)}}
+.ev-hit[data-q]::before{content:attr(data-q);display:inline-block;margin:0 5px 0 1px;padding:0 6px;border-radius:9px;
+  background:var(--ev);color:#fff;font-size:11px;font-weight:bold;line-height:17px;vertical-align:2px;letter-spacing:.02em}
+.ev-para{box-shadow:-4px 0 0 var(--ev);padding-left:12px;background:var(--ev-soft);border-radius:0 4px 4px 0}
+/* While evidence is shown, the student's own highlights step back: their fill
+   becomes a thin underline in the same colour — still there, no longer loud. */
+#leftpane.ev-spot mark.hl{background:transparent!important;box-shadow:inset 0 -2px 0 #e7c935}
+#leftpane.ev-spot mark.hl.hl-green{box-shadow:inset 0 -2px 0 #7fcf6c}
+#leftpane.ev-spot mark.hl.hl-blue{box-shadow:inset 0 -2px 0 #6fb6dc}
+#leftpane.ev-spot mark.hl.hl-pink{box-shadow:inset 0 -2px 0 #e98bb6}
+#leftpane.ev-spot .ev-hit mark.hl{box-shadow:none}
+@media (prefers-reduced-motion:reduce){ .ev-hit,.ev-card{animation:none} }
 .ev-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:2400;display:flex;align-items:center;gap:12px;
   padding:8px 10px 8px 14px;border-radius:24px;background:var(--panel);border:1px solid var(--accent);
   box-shadow:0 4px 18px rgba(0,0,0,.22);font-size:13px;color:var(--ink);animation:ui-pop-in .16s ease-out}
@@ -2013,7 +2105,7 @@ const DEFAULTS = { time: 20 }; // minutes, if a test omits it
 // results). Bump APP_VERSION with each release: tools/publish.py refuses to
 // publish if it differs from the newest version in CHANGELOG.md. The author's
 // mark is APP_WATERMARK; empty shows the version alone.
-const APP_VERSION = "0.20.0";
+const APP_VERSION = "0.20.1";
 const APP_WATERMARK = "lightclaw014";
 // Minutes a test runs for. 0 is a real answer — an untimed file, handed out as
 // class work or homework — so it can't go through `test.time || DEFAULTS`.
@@ -11069,6 +11161,11 @@ function groupNumbers(g){
 function renderPart(pi){
   State.partIndex = pi;
   const part = State.test.parts[pi];
+  // The passage is about to be redrawn, so any evidence on it goes: its chip
+  // (which used to stay up over other parts and the results) and the dimming.
+  $("#leftpane").classList.remove("ev-spot");
+  const evChip = document.getElementById("evChip");
+  if(evChip) evChip.remove();
   // A listening test hides its transcript — until the test is over. In review
   // the transcript is the whole point ("where exactly did they say it?"), so
   // the passage pane comes back and evidence can be pointed at.
@@ -11981,7 +12078,7 @@ function revAnswerRow(g, q, r, pi, loose){
     st.title = "Tried again after listening — the score stays as it was";
     row.appendChild(st);
   }
-  const tool = revPlayButton(q, pi) || (State.test.strand === "listening" ? null : revFindButton(q, pi));
+  const tool = revPlayButton(q, pi) || (State.test.strand === "listening" ? null : revFindButton(g, q, pi));
   if(tool){ const t = document.createElement("span"); t.className = "rev-tools"; t.appendChild(tool); row.appendChild(t); }
   return row;
 }
@@ -12234,15 +12331,52 @@ function fixedStrip(g, q, pi, loose){
   row.appendChild(show);
   return row;
 }
-// "Show in text" (reading): scroll the passage to the evidence and light it.
-function revFindButton(q, pi){
+// "Show in text" (reading): scroll the passage to the evidence, light it, and
+// open the explanation under the question.
+function revFindButton(g, q, pi){
   const ev = document.createElement("button");
   ev.type = "button";
   ev.className = "rev-ev";
   ev.textContent = State.test.strand === "listening" ? "📍 Show in transcript" : "📍 Show in text";
-  ev.title = "Show where this is answered in the " + (State.test.strand === "listening" ? "transcript" : "passage");
-  ev.onclick = e=>{ e.stopPropagation(); showEvidence({ part: pi, q: q, numLabel: String(q.n != null ? q.n : "") }); };
+  ev.title = "Show where this is answered in the " + (State.test.strand === "listening" ? "transcript" : "passage") + ", and why";
+  ev.onclick = e=>{ e.stopPropagation(); showEvidence(reviewRowFor(g, q, pi)); };
   return ev;
+}
+// Did the student flag this question while answering? (A choose-TWO group:
+// any of its numbers.) Flagged means unsure, so a flagged right answer may
+// have been a lucky guess.
+function wasFlagged(g, q){
+  const nums = g.type === "mcq_multi" ? groupNumbers(g) : [q && q.n];
+  return nums.some(n=> n != null && State.flags && State.flags[n]);
+}
+// A right answer may still have been a guess, so its evidence stays a tap
+// away. It's quiet (nothing is wrong), unless the student flagged it while
+// answering: right but unsure is worth a second look, so that one says so.
+// Reading only: a listening review has its own ▶ Play and re-listen rules.
+function rightRow(g, q, pi, loose){
+  if(State.test.strand === "listening" || g.type === "open") return null;
+  if(!evidenceFor(q, State.test.parts[pi])) return null;
+  const row = revRow(g, q, loose);
+  row.classList.add("rev-right");
+  if(wasFlagged(g, q)){
+    row.classList.add("unsure");
+    const s = document.createElement("span");
+    s.className = "rev-unsure";
+    s.textContent = "⚑ You flagged this: right, but were you sure?";
+    row.appendChild(s);
+  }
+  row.appendChild(revFindButton(g, q, pi));
+  return row;
+}
+// One question's row in the results (the shape gradeTest gives: verdict, both
+// answers, the W. note), so Show in text can explain it the way the evidence
+// window does. A choose-TWO group has no q.n of its own — it is numbered by
+// its range ("20–21"). Without that, the label came out empty and the passage
+// jumped to Q1 in Part 1.
+function reviewRowFor(g, q, pi){
+  const found = gradeTest().rows.find(r=> r.part === pi && r.grp === g && (g.type === "mcq_multi" || r.q === q));
+  return found || { part: pi, q, grp: g,
+    numLabel: g.type === "mcq_multi" ? g.startN + "–" + g.endN : String(q.n != null ? q.n : "") };
 }
 // "Play" (listening only): the sentence(s) the evidence is in, and no more —
 // marked in the transcript too. Absent when there is nothing to place.
@@ -12295,6 +12429,7 @@ function annotateReview(pi){
       let row = null;
       if(r.correct){
         paintVerdict(q, host, true);
+        row = rightRow(g, q, pi, !host);
       } else if(relistenPending(g, q, r, pi) || (relistenOn() && State.test.parts[pi].audio && !(sec && (sec.ok || sec.lastOk)))){
         // Still open for trying (or shown but not yet got right): the box stays live.
         paintVerdict(q, host, false);
@@ -12321,14 +12456,115 @@ function annotateReview(pi){
   });
 }
 
+// The words of one option, in full ("practis…" is no use when there is room).
+function optionWords(row, letter){
+  const g = row.grp, q = row.q;
+  if(!g || isTypedMode(g)) return "";
+  const o = ((g.type === "mcq" ? q && q.options : g.options) || []).find(x=> x.letter === String(letter).trim().toUpperCase());
+  return o ? plainText(o.text) : "";
+}
+// A W. note that goes through the options one by one ("Para F - B: … D: … C: …")
+// is split at each letter: { lead: "Para F", items: [{ letter, text }] }. Only
+// letters the group really offers count, and only two or more of them — so
+// "Para D: …" in a matching note stays one sentence. Null when it isn't a list.
+function splitWhyByOption(note, letters){
+  if(!note || !letters || letters.length < 2) return null;
+  const re = /(^|[.;]\s+|\s[-\u2013\u2014]\s+)([A-Z]):\s+/g;
+  const hits = [];
+  let m;
+  while((m = re.exec(note))){ if(letters.indexOf(m[2]) !== -1) hits.push({ at: m.index + m[1].length, end: re.lastIndex, letter: m[2] }); }
+  if(hits.length < 2) return null;
+  const lead = note.slice(0, hits[0].at).replace(/[\s\-\u2013\u2014:]+$/, "").trim();
+  const items = hits.map((h, i)=> ({ letter: h.letter, text: note.slice(h.end, i + 1 < hits.length ? hits[i + 1].at : note.length).replace(/[\s;]+$/, "").trim() }));
+  return { lead, items };
+}
+// Authored text as HTML, with what it quotes from the passage ("…") set in the
+// evidence's teal, so a quote in the explanation reads as the words marked.
+function whyHtml(s){
+  return formatText(s).replace(/&quot;(.+?)&quot;/g, '<span class="xp-quote">\u201C$1\u201D</span>');
+}
+// One question explained: verdict, the question, both answers, and why. The
+// evidence window and the review's card both draw it, so the two never drift.
+// opts.noStem: leave the question out (the card sits right under it).
+function explainBlock(row, opts){
+  const box = document.createElement("div");
+  box.className = "xp";
+  const el = (tag, cls, text, parent)=>{ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; parent.appendChild(e); return e; };
+  const answered = row.answeredCount > 0;
+  const state = row.correct ? "ok" : (answered ? "bad" : "skip");
+  const unsure = row.correct && row.grp && row.q && wasFlagged(row.grp, row.q);
+  el("span", "xp-verdict " + state, row.correct ? "✓ Correct" + (unsure ? " · you flagged it as unsure" : "") : (answered ? "✗ Not correct" : "○ Not answered"), box);
+  if(row.q && row.q.stem && !(opts && opts.noStem)){
+    const q = el("div", null, null, box);
+    el("span", "xp-label", "Question", q);
+    setFormatted(el("div", "xp-stem", null, q), row.q.stem);
+  }
+  // Letter answers are judged letter by letter: in "D, A" against "B, D" the D
+  // was right and only the A is struck through. Each letter is a badge, its
+  // option's words beside it in full, wrapping under the words, not the badge.
+  const optLetters = row.grp && !isTypedMode(row.grp)
+    ? ((row.grp.type === "mcq" ? row.q && row.q.options : row.grp.options) || []).map(o=> String(o.letter).toUpperCase()) : [];
+  const lettered = optLetters.length > 0;
+  const split = s=> lettered ? String(s).split(/\s*,\s*/).filter(Boolean) : [String(s)];
+  const keyLetters = row.key != null ? split(row.key).map(x=> x.toUpperCase()) : [];
+  const yourLetters = answered ? split(row.your).map(x=> x.toUpperCase()) : [];
+  const line = (v, ok)=> lettered ? { letter: v.toUpperCase(), t: optionWords(row, v), ok } : { t: v, ok };
+  const yourLines = yourLetters.map(l=> line(l, row.correct || (lettered && keyLetters.indexOf(l) !== -1)));
+  const keyLines = !row.correct && row.key != null ? split(row.key).map(l=> line(l, true)) : [];
+  const ans = el("div", "xp-answers", null, box);
+  if(yourLines.concat(keyLines).some(l=> (l.t || "").length > 24)) ans.classList.add("stack");
+  const tile = (cls, label, lines, empty)=>{
+    const t = el("div", "xp-ans " + cls, null, ans);
+    el("span", "xp-label", label, t);
+    if(!lines.length){ el("div", "xp-line", empty, t); return; }
+    lines.forEach(l=>{
+      const r = el("div", "xp-line" + (l.ok ? " hit" : " miss") + (l.letter ? "" : " plain"), null, t);
+      if(l.letter){ el("span", "xp-letter", l.letter, r); if(l.t) el("span", "xp-words", l.t, r); }
+      else el("span", "xp-words", l.t, r);
+      if(!l.ok) r.setAttribute("aria-label", (l.letter ? l.letter + " " : "") + (l.t || "") + " (wrong)");
+    });
+  };
+  tile("yours " + state, row.correct ? "Your answer ✓" : "Your answer", yourLines, "no answer");
+  if(keyLines.length) tile("right", "Correct answer", keyLines);
+  if(row.overLimit) el("div", "evw-note", "Yours was over the word limit.", box);
+
+  // Why. A note that goes option by option is a list: one option a line, its
+  // letter coloured the way the answers are (right, wrongly chosen, or neither).
+  const why = el("div", "xp-why" + (row.note ? "" : " none"), null, box);
+  el("span", "xp-label", "Why", why);
+  const parts = row.note ? splitWhyByOption(row.note, optLetters) : null;
+  if(parts){
+    if(parts.lead) el("div", "xp-why-lead", parts.lead, why);
+    const ul = el("ul", "xp-why-list", null, why);
+    parts.items.forEach(it=>{
+      const kind = keyLetters.indexOf(it.letter) !== -1 ? "key" : (yourLetters.indexOf(it.letter) !== -1 ? "wrong" : "other");
+      const li = el("li", kind, null, ul);
+      const b = el("span", "xp-letter", it.letter, li);
+      b.title = kind === "key" ? "A right answer" : kind === "wrong" ? "You chose this — not right" : "Not an answer";
+      el("span", "xp-words", null, li).innerHTML = whyHtml(it.text);
+    });
+  } else if(row.note){
+    el("div", "xp-why-text", null, why).innerHTML = whyHtml(row.note);
+  } else {
+    el("div", "xp-why-text", "No explanation has been written for this question.", why);
+  }
+  return box;
+}
+
 /* The evidence window, opened from the answer key. There is no passage on
-   screen there, so it brings one: the paragraph the answer came from, painted,
-   beside the question and how it was answered. (In the review screen the
-   passage IS on screen, so Evidence paints it in place instead — a window
-   there would cover the thing you are reading.) */
-function openEvidenceWindow(row){
-  const part = State.test.parts[row.part];
-  const ev = evidenceFor(row.q, part);
+   screen there, so it brings the paragraph the answer came from, painted,
+   beside the question explained. (In the review screen the passage IS on
+   screen, so the explanation goes under the question instead.) ‹ › (or the
+   arrow keys) step on: through what is worth checking (the mistakes, and the
+   right answers the student had flagged as unsure) when opened on one of
+   those, through every question otherwise. */
+function rowToCheck(r){ return !r.correct || !!(r.grp && r.q && wasFlagged(r.grp, r.q)); }
+function openEvidenceWindow(row, list){
+  list = list && list.length ? list : [row];
+  const checking = rowToCheck(row);
+  const pool = checking ? list.filter(rowToCheck) : list;
+  const anyFlagged = pool.some(r=> r.correct);
+  let at = Math.max(0, pool.indexOf(row));
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay asset-picker ev-window";
   const panel = document.createElement("div");
@@ -12337,51 +12573,66 @@ function openEvidenceWindow(row){
   const el = (tag, cls, text, parent)=>{ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; (parent || panel).appendChild(e); return e; };
 
   const bar = el("div", "ew-bar");
-  el("b", null, "Q" + row.numLabel + " · " + (part.label || ("Part " + (row.part + 1))), bar);
-  const close = document.createElement("button");
-  close.type = "button"; close.className = "ew-close"; close.textContent = "✕"; close.title = "Close (Esc)";
-  close.onclick = ()=> closeOverlay(overlay);
-  bar.appendChild(close);
+  const title = el("b", null, "", bar);
+  const nav = el("span", "evw-nav", null, bar);
+  const count = el("span", "evw-count", "", nav);
+  const step = (sym, label, d)=>{ const b = el("button", null, sym, nav); b.type = "button"; b.title = label; b.setAttribute("aria-label", label); b.onclick = ()=> move(d); return b; };
+  const prev = step("‹", "Previous (←)", -1), next = step("›", "Next (→)", 1);
+  const close = el("button", "ew-close", "✕", bar);
+  close.type = "button"; close.title = "Close (Esc)";
 
   const body = el("div", "evw-body");
   const left = el("div", "evw-passage", null, body);
   const right = el("div", "evw-q", null, body);
 
-  // Left: the paragraph, with the words painted where we know them.
-  if(ev){
-    const para = document.createElement("p");
-    para.className = "passage";
-    para.innerHTML = glossModel(part).paras[ev.para] != null ? glossModel(part).paras[ev.para] : (part.paragraphs[ev.para] || "");
-    left.appendChild(para);
-    if(ev.start != null) wrapTextRange(para, ev.start, ev.end, "ev-hit");
-    else el("div", "evw-note", "The note points at this paragraph, but not at particular words.", left);
-  } else {
-    el("div", "evw-note", State.test.strand === "listening"
-      ? "No evidence is marked for this question."
-      : "No evidence is marked for this question — add an E. line, or quote the passage in the W. note.", left);
+  function draw(){
+    const r = pool[at], part = State.test.parts[r.part], ev = evidenceFor(r.q, part);
+    title.textContent = "Q" + r.numLabel + " · " + (part.label || ("Part " + (r.part + 1)));
+    nav.style.display = pool.length > 1 ? "" : "none";
+    count.textContent = (!checking ? "Question " : anyFlagged ? "To check " : "Mistake ") + (at + 1) + " of " + pool.length;
+    prev.disabled = at === 0; next.disabled = at === pool.length - 1;
+    left.innerHTML = ""; right.innerHTML = "";
+    // Left: the paragraph, with the words painted where we know them.
+    let hit = null;
+    if(ev){
+      el("div", "evw-src", ev.start != null ? "Where the answer is" : "The paragraph it is in", left);
+      const para = document.createElement("p");
+      para.className = "passage";
+      para.innerHTML = glossModel(part).paras[ev.para] != null ? glossModel(part).paras[ev.para] : (part.paragraphs[ev.para] || "");
+      left.appendChild(para);
+      if(ev.start != null) hit = wrapTextRange(para, ev.start, ev.end, "ev-hit")[0] || null;
+      else el("div", "evw-note", "The note points at this paragraph, but not at particular words.", left);
+    } else {
+      el("div", "evw-note", State.test.strand === "listening"
+        ? "No evidence is marked for this question."
+        : "No evidence is marked for this question — add an E. line, or quote the passage in the W. note.", left);
+    }
+    // Right: how it went, and why.
+    right.appendChild(explainBlock(r));
+    const go = el("button", "eg-btn evw-go", "Open it in the passage →", right);
+    go.type = "button";
+    go.onclick = ()=>{ done(); showEvidence(Object.assign({}, r, { fromResults:true })); };
+    left.scrollTop = 0; right.scrollTop = 0;
+    if(hit){
+      const d = hit.getBoundingClientRect().top - left.getBoundingClientRect().top;
+      if(d > left.clientHeight * 0.6) left.scrollTop = d - left.clientHeight / 3;
+    }
   }
-
-  // Right: how it went, and why.
-  const answered = row.answeredCount > 0;
-  const verdict = el("div", "evw-verdict " + (row.correct ? "ok" : (answered ? "bad" : "skip")), null, right);
-  el("b", null, (row.correct ? "✓ Correct" : (answered ? "✗ Not correct" : "○ Skipped")), verdict);
-  if(row.q && row.q.stem) setFormatted(el("div", "evw-stem", null, right), row.q.stem);
-  const rows2 = el("div", "evw-rows", null, right);
-  if(!row.correct){
-    el("div", null, "You wrote: " + (answered ? row.your : "nothing"), rows2);
+  function move(d){
+    const k = at + d;
+    if(k < 0 || k >= pool.length) return;
+    at = k; draw();
   }
-  el("div", null, "Answer: " + row.key, rows2);
-  if(row.note) setFormatted(el("div", "evw-why", null, right), row.note);
-  const go = document.createElement("button");
-  go.type = "button"; go.className = "eg-btn evw-go";
-  go.textContent = "Open it in the passage";
-  go.onclick = ()=>{ closeOverlay(overlay); showEvidence(row); };
-  right.appendChild(go);
-
-  const onKey = e=>{ if(e.key === "Escape"){ e.preventDefault(); document.removeEventListener("keydown", onKey, true); closeOverlay(overlay); } };
+  function done(){ document.removeEventListener("keydown", onKey, true); closeOverlay(overlay); }
+  close.onclick = done;
+  const onKey = e=>{
+    if(e.key === "Escape"){ e.preventDefault(); done(); }
+    else if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.preventDefault(); move(e.key === "ArrowLeft" ? -1 : 1); }
+  };
   document.addEventListener("keydown", onKey, true);
-  overlay.addEventListener("mousedown", e=>{ if(e.target === overlay){ document.removeEventListener("keydown", onKey, true); closeOverlay(overlay); } });
+  overlay.addEventListener("mousedown", e=>{ if(e.target === overlay) done(); });
   document.body.appendChild(overlay);
+  draw();
   close.focus();
 }
 
@@ -12398,8 +12649,74 @@ function clearEvidence(){
   });
   document.querySelectorAll("#leftpane .ev-para").forEach(p=> p.classList.remove("ev-para"));
   document.querySelectorAll("#leftpane .ts-hit").forEach(s=> s.classList.remove("ts-hit"));
+  const left = $("#leftpane");
+  if(left) left.classList.remove("ev-spot");
   const chip = document.getElementById("evChip");
   if(chip) chip.remove();
+  const card = document.getElementById("evCard");
+  if(card) card.remove();
+  document.querySelectorAll("#rightpane .rev-strip.ev-open").forEach(s=> s.classList.remove("ev-open"));
+}
+// Back from the review to the results screen, as it was left.
+function backToResults(){
+  clearEvidence();
+  $("#app").classList.add("hidden");
+  $("#results").classList.remove("hidden");
+}
+// The explanation, under its question in the review — beside the passage, so
+// the student reads the why with the words in front of them (in the window it
+// came from, the explanation vanished the moment the passage opened). It takes
+// the place of the question's own strip until it is closed. `note` says how
+// precisely the place is known, when it isn't the words themselves.
+function evidenceCard(row, note){
+  const rp = $("#rightpane");
+  if(!rp || !row.q) return null;
+  const card = document.createElement("div");
+  card.id = "evCard";
+  card.className = "ev-card";
+  card.setAttribute("role", "region");
+  card.setAttribute("aria-label", "Question " + row.numLabel + " explained");
+  const head = document.createElement("div");
+  head.className = "ev-card-head";
+  const t = document.createElement("span");
+  t.className = "ev-card-title";
+  t.textContent = "Q" + row.numLabel + " · " + (note || "the answer is marked in the passage");
+  head.appendChild(t);
+  if(row.fromResults){
+    const back = document.createElement("button");
+    back.type = "button"; back.textContent = "← Results";
+    back.title = "Back to the results";
+    back.onclick = backToResults;
+    head.appendChild(back);
+  }
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "ev-card-x"; x.textContent = "✕";
+  x.title = "Close the explanation"; x.setAttribute("aria-label", "Close the explanation");
+  x.onclick = clearEvidence;
+  head.appendChild(x);
+  card.appendChild(head);
+  card.appendChild(explainBlock(row, { noStem:true }));   // the question is just above it
+
+  // Where it goes: in place of the question's strip, else under the question,
+  // else under the first thing that carries its number.
+  const key = row.grp ? secondKey(row.grp, row.q) : null;
+  const strip = key != null ? rp.querySelector('.rev-strip[data-rl="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]') : null;
+  const n = parseInt(String(row.numLabel), 10);
+  const anchor = n ? testAnchor(n) : null;
+  const host = anchor && (anchor.classList.contains("question") ? anchor : anchor.closest(".question"));
+  if(strip){ strip.classList.add("ev-open"); strip.after(card); }
+  else if(host) host.appendChild(card);
+  else if(anchor) anchor.after(card);
+  else return null;
+  // Once the question has been lined up, make sure the whole card shows.
+  requestAnimationFrame(()=> requestAnimationFrame(()=>{
+    const pr = rp.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    if(cr.bottom > pr.bottom - 8){
+      const by = Math.min(cr.bottom - pr.bottom + 16, cr.top - pr.top - 72);
+      if(by > 0) rp.scrollTo({ top: rp.scrollTop + by, behavior:"smooth" });
+    }
+  }));
+  return card;
 }
 function evidenceChip(text, muted){
   const chip = document.createElement("div");
@@ -12411,7 +12728,7 @@ function evidenceChip(text, muted){
   const back = document.createElement("button");
   back.type = "button";
   back.textContent = "← Back to results";
-  back.onclick = ()=>{ clearEvidence(); $("#app").classList.add("hidden"); $("#results").classList.remove("hidden"); };
+  back.onclick = backToResults;
   chip.appendChild(back);
   document.body.appendChild(chip);
   return chip;
@@ -12439,39 +12756,41 @@ function showEvidence(row){
   // Line the question up only if it isn't already on screen. Pressing a
   // question's own Evidence button should move the passage, not the pane the
   // button is in — that jump was disorienting.
-  const n = parseInt(String(row.numLabel), 10) || 1;
-  const anchor = document.querySelector('#rightpane [id="q-anchor-' + n + '"]');
+  // A label with no number (it used to happen to a choose-TWO group) must never
+  // send the student to Q1 in another part: stay on this part, at its top.
+  const n = parseInt(String(row.numLabel), 10);
+  const own = n && partOf(n) === row.part;
+  const anchor = own ? testAnchor(n) : null;
   const pane = $("#rightpane");
   let onScreen = false;
   if(anchor){
     const a = anchor.getBoundingClientRect(), p = pane.getBoundingClientRect();
     onScreen = a.top >= p.top && a.bottom <= p.bottom;
   }
-  if(!onScreen) goToQuestion(n); else { State.currentN = n; highlightCurrent(); renderNav(); }
+  if(own){ if(!onScreen) goToQuestion(n); else { State.currentN = n; highlightCurrent(); renderNav(); } }
 
-  if(!ev){
-    evidenceChip(label + " — no place marked for this one", true);
-    return;
-  }
+  // The explanation goes under the question; the floating chip is only for
+  // when there is no question on screen to put it under.
+  const explain = (note, muted)=>{ if(!evidenceCard(row, note)) evidenceChip(label + " — " + (note || "the answer is marked in the text"), muted); };
+  if(!ev){ explain("no place is marked for this one", true); return; }
   const p = document.querySelector('#leftpane .passage > p[data-para="' + ev.para + '"]')
          || document.querySelectorAll("#leftpane .passage > p")[ev.para];
-  if(!p){ evidenceChip(label + (State.test.strand === "listening" && relistenWaiting(row.part).length ? " — the transcript opens when you have tried the others again" : " — the passage isn't shown here"), true); return; }
+  if(!p){ explain("the passage isn't shown here", true); return; }
+  $("#leftpane").classList.add("ev-spot");   // the student's own highlights step back
 
   if(ev.start != null){
     const made = wrapTextRange(p, ev.start, ev.end, "ev-hit");
-    // Listening: outline the whole sentence(s) too — the unit a tap plays.
-    const at = spansForEvidence(SentRig.pi === row.part ? SentRig.spans : null, ev);
-    if(at) for(let k = at.from; k <= at.to; k++) document.querySelectorAll('#leftpane .ts[data-ts="' + k + '"]').forEach(s=> s.classList.add("ts-hit"));
     if(made.length){
+      made[0].dataset.q = label;
       made[0].scrollIntoView({ block:"center", behavior:"smooth" });
-      evidenceChip(label + " — the answer is marked in the " + (State.test.strand === "listening" ? "transcript" : "text"));
+      explain();
       return;
     }
   }
   // Only a paragraph to go on: outline it rather than pretend to be precise.
   p.classList.add("ev-para");
   p.scrollIntoView({ block:"center", behavior:"smooth" });
-  evidenceChip(label + " — somewhere in this paragraph", true);
+  explain("somewhere in this paragraph", true);
 }
 
 /* ---- Timer ---- */
@@ -12613,8 +12932,12 @@ function persistPassageHighlights(){
   // Save the passage without gloss spans (re-applied on render) and without the
   // figures' image data (re-filled from the test on render), so neither the
   // saved state nor the answer code carries them.
-  if(left.querySelector("span.gloss") || left.querySelector("figure.test-figure") || left.querySelector("span.ts")){
+  if(left.querySelector("span.gloss") || left.querySelector("figure.test-figure") || left.querySelector("span.ts") || left.querySelector(".ev-hit, .ev-para")){
     const c = left.cloneNode(true);
+    // Evidence marks are a view, never the student's: a highlight made while
+    // one is up must not save it into the passage.
+    c.querySelectorAll(".ev-hit").forEach(s=>{ while(s.firstChild) s.parentNode.insertBefore(s.firstChild, s); s.remove(); });
+    c.querySelectorAll(".ev-para").forEach(p=> p.classList.remove("ev-para"));
     stripGlossSpans(c);
     c.querySelectorAll("span.ts").forEach(s=>{ while(s.firstChild) s.parentNode.insertBefore(s.firstChild, s); s.remove(); });
     stripFigureImages(c);
@@ -12640,7 +12963,8 @@ function rightTextNodes(pane){
       // Numbers drawn outside the boxes only after Submit (see numberInBox)
       // would shift every later offset between answering and review.
       // Likewise text shown only while answering (.hl-skip, e.g. the matching hint).
-      if(n.parentElement && n.parentElement.closest(".rv-only, .hl-skip, select")) return NodeFilter.FILTER_REJECT;
+      // The evidence card (Show in text) comes and goes, so it never counts either.
+      if(n.parentElement && n.parentElement.closest(".rv-only, .hl-skip, select, .ev-card")) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     }
   });
@@ -13535,6 +13859,7 @@ function showResults(){
   const openAnswers = collectOpenAnswers();
   const hasGradable = graded.total > 0;
   const band = hasGradable ? bandFor(graded.score) : null;
+  clearEvidence();   // nothing from the review (the chip, the card) follows us here
   $("#app").classList.add("hidden");
   const r = $("#results");
   r.classList.remove("hidden");
@@ -13704,6 +14029,13 @@ function showResults(){
     if(waiting) yours.className = answered ? "akey-wait" : "";
     ans.appendChild(yours);
     if(row.overLimit) ans.appendChild(document.createTextNode(" (over the word limit)"));
+    if(row.correct && row.grp && row.q && wasFlagged(row.grp, row.q)){
+      const fl = document.createElement("i");
+      fl.className = "akey-flag";
+      fl.textContent = "⚑ flagged";
+      fl.title = "You flagged this as unsure. It came out right: check the evidence to be sure it wasn't luck.";
+      ans.appendChild(fl);
+    }
     const second = row.grp && row.q && State.second ? State.second[secondKey(row.grp, row.q)] : null;
     if(second && second.a != null){
       const st = document.createElement("span");
@@ -13730,7 +14062,7 @@ function showResults(){
     if(waiting) ev.classList.add("akey-try");
     ev.onclick = waiting
       ? ()=>{ r.classList.add("hidden"); $("#app").classList.remove("hidden"); renderPart(row.part); goToQuestion(parseInt(row.numLabel, 10) || 1); }
-      : listeningKey ? ()=> showEvidence(row) : ()=> openEvidenceWindow(row);
+      : listeningKey ? ()=> showEvidence(row) : ()=> openEvidenceWindow(row, graded.rows);
     item.appendChild(ev);
 
     partBox.appendChild(item);
@@ -15414,6 +15746,53 @@ function selfCheckCases(){
       if(!rows[0].correct || !rows[1].correct) throw new Error("a word + a number was refused: " + JSON.stringify(rows.slice(0,2).map(r=>r.your)));
       if(rows[2].correct) throw new Error("ONE WORD ONLY let a number through");
     } finally { Object.assign(State, keep); }
+  });
+
+  test("A choose-TWO group's Show in text names its range and stays in its own part", ()=>{
+    // It used to send an empty label, which fell back to Q1 — in Part 1.
+    const md = "# Test: M\n\n## Part 1\n### Passage: P\nOne.\n\n### Questions: tfng\nQ. A.\nA. TRUE\nQ. B.\nA. FALSE\n\n"
+      + "## Part 2\n### Passage: Q\nTwo.\n\n### Questions: mcq_multi\ncount: 2\ninstructions: Choose TWO.\noptions:\nA. a\nB. b\nC. c\n\nQ.\nA. A | C\nW. Para 1.\n";
+    const keep = Object.assign({}, State);
+    try{
+      const t = parseMarkdown(md); assignUids(t); numberQuestions(t);
+      Object.assign(State, { test:t, answers:{} });
+      const g = t.parts[1].groups[0];
+      State.answers[g.uid] = ["A", "B"];
+      const row = reviewRowFor(g, g.questions[0], 1);
+      if(row.numLabel !== "3–4") throw new Error("label was " + JSON.stringify(row.numLabel));
+      if(partOf(parseInt(row.numLabel, 10)) !== 1) throw new Error("its number is not in Part 2");
+      if(row.correct || row.note !== "Para 1.") throw new Error("the row lost its verdict or its note");
+      const lines = Array.prototype.map.call(explainBlock(row).querySelectorAll(".xp-ans.yours .xp-line"), b=> b.classList.contains("miss"));
+      if(lines.join() !== "false,true") throw new Error("A (right) and B (wrong) were marked " + lines.join());
+    } finally { Object.assign(State, keep); }
+  });
+
+  test("A right answer keeps its Show in text, and a flagged one is marked unsure", ()=>{
+    const md = "# Test: R\n\n## Part 1\n### Passage: P\nThe sky is blue.\n\n### Questions: tfng\nQ. Sky.\nA. TRUE\nE. The sky is blue\nQ. Grass.\nA. FALSE\nE. The sky is blue\n";
+    const keep = Object.assign({}, State);
+    try{
+      const t = parseMarkdown(md); assignUids(t); numberQuestions(t);
+      Object.assign(State, { test:t, answers:{ 1:"TRUE", 2:"FALSE" }, flags:{ 2:true } });
+      const g = t.parts[0].groups[0];
+      const plain = rightRow(g, g.questions[0], 0, false), flagged = rightRow(g, g.questions[1], 0, false);
+      if(!plain || !plain.querySelector(".rev-ev")) throw new Error("a right answer has no Show in text");
+      if(plain.classList.contains("unsure")) throw new Error("an unflagged right answer was called unsure");
+      if(!flagged || !flagged.classList.contains("unsure")) throw new Error("a flagged right answer was not marked unsure");
+      const rows = gradeTest().rows;
+      if(rowToCheck(rows[0]) || !rowToCheck(rows[1])) throw new Error("the window's to-check list is wrong");
+    } finally { Object.assign(State, keep); }
+  });
+
+  test("An explanation that goes option by option is split one option a line", ()=>{
+    const L = ["A", "B", "C", "D", "E"];
+    const w = splitWhyByOption('Para F - B: the gold objects "were all found". D: the decoration was "found nowhere else". C: the object only "may have been a sceptre".', L);
+    if(!w || w.lead !== "Para F" || w.items.map(i=> i.letter).join() !== "B,D,C") throw new Error("split as " + JSON.stringify(w));
+    if(w.items[1].text !== 'the decoration was "found nowhere else".') throw new Error("D's words were " + JSON.stringify(w.items[1].text));
+    // Not lists: one letter only, a paragraph named in a matching note, a letter the group lacks, no letters at all.
+    if(splitWhyByOption("Para D: merchants travelling from India by sea.", L)) throw new Error("a matching note was split");
+    if(splitWhyByOption("A: yes. Z: no.", L)) throw new Error("a letter the group lacks counted");
+    if(splitWhyByOption("Para 9 names vision. B: no.", [])) throw new Error("a note was split with no options");
+    if(whyHtml('says "a <b>" here').indexOf('<span class="xp-quote">“a &lt;b&gt;”</span>') === -1) throw new Error("a quote was not set apart, or markup got through");
   });
 
   test("A picture used in three places is stored once", ()=>{
