@@ -14,14 +14,17 @@ teacher's own Google Sheet, and says so on screen.
 
 ## What's new
 
-**v0.20.0 — "Side by Side"** (10 Dec 2026)
-- Map and plan labelling looks like the real test: the picture on the left,
-  a letter grid on the right with one tick per row, and no list that repeats
-  the letters already on the picture.
-- In drag-and-drop matching, "List of options" sits beside the questions, and
-  side-by-side groups use the full width of a listening test.
-- Earlier, in v0.19.2: letter dropdowns list only the letters, with a
-  **Clear** option to empty a box.
+**v0.20.1 — "Plain Sight"** (11 Dec 2026)
+- Evidence is teal, a colour no highlighter uses, and the student's own
+  highlights fade to underlines while it is shown.
+- Show in text keeps the explanation beside the passage, in a card under the
+  question: verdict, both answers, and why, with option-by-option
+  explanations one option a line.
+- Correct answers get Show in text too; one the student had flagged as
+  unsure is called out as a possible lucky guess.
+- Fixed: Show in text on a choose-TWO question jumped to Part 1.
+- Earlier, in v0.20.0: map and plan labelling as a letter grid beside the
+  picture.
 
 Every version and what changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
